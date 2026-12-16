@@ -340,6 +340,23 @@ textarea.expandable-field {
   opacity: 1;
 }
 
+/* Mirrors app/assets/stylesheets/components/form.scss: a form row's copy button (render_form_row copy:) */
+.copy-field-wrapper.copy-field-wrapper--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+.copy-field-wrapper.copy-field-wrapper--inline .copy-field-btn {
+  position: static;
+  transform: none;
+}
+
+.copy-field-wrapper.copy-field-wrapper--inline:focus-within .copy-field-btn {
+  opacity: 1;
+}
+
 /* ========================================
    Utility Classes
    ======================================== */

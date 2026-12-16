@@ -222,6 +222,26 @@
       </div>
     </div>
 
+    <!-- Section: Copy on a form row -->
+    <div class="test-section" data-testid="row-copy">
+      <%= header('Copy on a form row', description: 'render_form_row / field / custom_field with copy: "value"') %>
+
+      <div data-testid="row-copy-link">
+        <%= render_form_row :catalog_number, helpers.link_to('HHFI2C01-0002-00', '/admin/users'),
+                            label: 'FF-060: Link row with copy', copy: 'HHFI2C01-0002-00' %>
+      </div>
+
+      <div data-testid="row-copy-field-block">
+        <%= field :badges, label: 'FF-061: Field block with copy', copy: 'badge-value' do %>
+          <span class="badge bg-secondary">badge-value</span>
+        <% end %>
+      </div>
+
+      <div data-testid="row-no-copy">
+        <%= render_form_row :plain, helpers.link_to('plain link', '/admin/users'), label: 'FF-062: Row without copy' %>
+      </div>
+    </div>
+
     <!-- Section: Inline Fields -->
     <div class="test-section" data-testid="inline-fields">
       <%= header('Inline Fields', description: 'Multiple fields rendered side-by-side') %>
