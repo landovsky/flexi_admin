@@ -151,11 +151,12 @@ module FlexiAdmin::Components::Resource
       end
     end
 
-    def custom_field(view_component_instance, label: nil, **html_options, &block)
+    # copy: a value to copy — draws the copy button next to the component (see render_form_row).
+    def custom_field(view_component_instance, label: nil, copy: nil, **html_options, &block)
       label ||= view_component_instance.class.name.demodulize.humanize unless label == false
       value = block_given? ? capture(&block) : view_component_instance
 
-      render_custom_field(view_component_instance, label, html_options, value)
+      render_custom_field(view_component_instance, label, html_options, value, copy:)
     end
 
     # submit_state: lock on submit, spinner while saving, then ✓ / ✕ until the form is touched
@@ -405,12 +406,13 @@ module FlexiAdmin::Components::Resource
       content.join.html_safe
     end
 
-    def field(attr_name, label: nil, inline: false, **html_options, &block)
+    # copy: a value to copy — draws the copy button next to the block's content (see render_form_row).
+    def field(attr_name, label: nil, inline: false, copy: nil, **html_options, &block)
       label ||= attr_name.to_s.humanize unless label == false
       @inline = inline
       content = capture(&block)
 
-      render_form_row(attr_name, content, label:, **html_options)
+      render_form_row(attr_name, content, label:, copy:, **html_options)
     end
 
     def render_button_select(attr_name, options:, value: nil, resource: nil, **html_options)
@@ -426,9 +428,19 @@ module FlexiAdmin::Components::Resource
                                                                          **html_options))
     end
 
-    def render_form_row(attr_name, field_html, label:, required: false, **html_options)
+    # A labelled row around any content (a link, badges, a field wrapper).
+    #
+    # copy: the value the copy button puts on the clipboard. The row's content may not hold the
+    # value as text (a link to a catalogue product, a badge), so it is given explicitly. The button
+    # shows whether or not the form is locked; nil/false/blank = no button. Independent of the
+    # automatic copy button that a disabled text field gets while the whole form is locked.
+    #
+    #   = render_form_row :catalog_number, link_to(product.number, product_path),
+    #                     label: 'Katalogové číslo', copy: product.number
+    def render_form_row(attr_name, field_html, label:, required: false, copy: nil, **html_options)
       label ||= attr_name.to_s.humanize unless label == false
       @current_column_row_count += 1 if @inside_column
+      field_html = with_copy_button(field_html, copy) if copy.present?
 
       row_classes = ['form-row']
       label_col = @label_col || 'col-md-3'
@@ -451,8 +463,10 @@ module FlexiAdmin::Components::Resource
       end
     end
 
-    def render_custom_field(view_component_instance, label, html_options, _value)
+    def render_custom_field(view_component_instance, label, html_options, _value, copy: nil)
       @current_column_row_count += 1 if @inside_column
+      rendered = render(view_component_instance)
+      rendered = with_copy_button(rendered, copy) if copy.present?
 
       row_classes = ['form-row']
       label_col = @label_col || 'col-md-3'
@@ -463,7 +477,7 @@ module FlexiAdmin::Components::Resource
           unless label == false
             concat content_tag(:div, class: 'col-12') { label_tag('autocomplete', label) }
           end
-          concat content_tag(:div, class: 'col-12') { render view_component_instance }
+          concat content_tag(:div, class: 'col-12') { rendered }
         else
           unless label == false
             concat content_tag(:div, class: "col-12 #{label_col}") {
@@ -471,8 +485,24 @@ module FlexiAdmin::Components::Resource
                   }
           end
           resolved_field_col = label == false ? 'col-md-12' : field_col
-          concat content_tag(:div, class: "col-12 #{resolved_field_col}") { render view_component_instance }
+          concat content_tag(:div, class: "col-12 #{resolved_field_col}") { rendered }
         end
+      end
+    end
+
+    # Inline wrapper: the button sits right after the content instead of over an input's right edge.
+    def with_copy_button(content, value)
+      content_tag(:span, class: 'copy-field-wrapper copy-field-wrapper--inline',
+                         data: { controller: 'copy-to-clipboard', copy_to_clipboard_text_value: value.to_s }) do
+        safe_join([
+                    content,
+                    content_tag(:button, type: 'button', class: 'copy-field-btn', tabindex: -1,
+                                         title: I18n.t('flexi_admin.form.copy', default: 'Kopírovat'),
+                                         'aria-label': I18n.t('flexi_admin.form.copy', default: 'Kopírovat'),
+                                         data: { action: 'click->copy-to-clipboard#copy' }) do
+                      content_tag(:i, '', class: 'bi bi-clipboard')
+                    end
+                  ])
       end
     end
 

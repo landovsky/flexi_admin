@@ -106,6 +106,24 @@
   &:hover .copy-field-btn {
     opacity: 1;
   }
+
+  // A form row's own content (link, badges): the button follows the content on its line.
+  &.copy-field-wrapper--inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+
+    .copy-field-btn {
+      position: static;
+      transform: none;
+    }
+
+    // Keyboard users reach the button via the content; show it when focus is inside.
+    &:focus-within .copy-field-btn {
+      opacity: 1;
+    }
+  }
 }
 
 textarea.expandable-field {

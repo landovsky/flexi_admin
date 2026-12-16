@@ -259,6 +259,25 @@ status, a network failure or a Turbo error counts as ✕. In custom actions, cal
 - Uses Bootstrap's `spinner-border` and the Bootstrap Icons `bi-check-lg` / `bi-x-lg`.
 - Try it in the dummy app at `/admin/test/submit_button`, or on the Users list under Akce → Test submitu.
 
+#### Copy button on a form row
+
+A disabled text field in a locked form gets a copy button by itself (it copies the input's value).
+Any other row can ask for one with `copy:` and the exact value to copy. Its content can be a link,
+badges or a component, so the value is given rather than read from the page. The button shows on
+hover (or when focus is inside the row), whether or not the form is locked. `nil` / `false` / `""`
+means no button.
+
+```slim
+= render_form_row :catalog_number, helpers.link_to(product.number, product_path),
+                  label: 'Katalogové číslo', copy: product.number
+= field :code, label: 'Kód', copy: code do
+  span.badge = code
+= custom_field BadgeComponent.new(code), label: 'Kód', copy: code
+```
+
+Uses the `copy-to-clipboard` controller with `data-copy-to-clipboard-text-value`. Try it in the
+dummy app at `/admin/test/form_fields` (FF-060…062).
+
 ### Verification
 
 To verify the JavaScript is loading correctly:
