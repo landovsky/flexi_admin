@@ -10,8 +10,9 @@ module FlexiAdmin
     # Set to false to get the plain pre-0.0.8 <input type="submit"> everywhere.
     SUBMIT_BUTTON_STATES_DEFAULT = true
     # Live search: the list filters this many ms after the last keystroke in the filter bar's search
-    # field (filter_auto_submit_controller.js). 0 / nil: only on blur or Enter, as before.
-    LIVE_SEARCH_DELAY_DEFAULT = 350
+    # field (filter_auto_submit_controller.js). Off by default (0 / nil: only on blur or Enter);
+    # opt in with e.g. FlexiAdmin::Config.configure { |c| c.live_search_delay = 350 }.
+    LIVE_SEARCH_DELAY_DEFAULT = 0
 
     def self.paginate_per_options
       PAGINATE_PER_OPTIONS
