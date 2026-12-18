@@ -6,11 +6,18 @@
       <%= link_to p.name, helpers.admin_project_path(p), class: ('fw-bold' if p == project) %><%= ' (archived: Edit greyed out, double-click does nothing)' if p.archived? %>
     <% end %>
   </p>
+  <%# ?form_outside_slot=1: the form after the component, as hriste renders its order form in a tab.
+      It then does not see the page's buttons, so only the double-click controller's own check
+      (no usable Edit button on the page) keeps an archived project locked. %>
+  <% outside_slot = helpers.params[:form_outside_slot].present? %>
   <%= render FlexiAdmin::Components::Resource::ViewComponent.new(
         context, hide_buttons: :delete,
         disable_buttons: project.archived?, disabled_message: ('Projekt je archivovaný' if project.archived?)) do |c| %>
-    <% c.with_form do %>
-      <%= render Admin::Project::Show::EditFormComponent.new(project) %>
+    <% unless outside_slot %>
+      <% c.with_form do %>
+        <%= render Admin::Project::Show::EditFormComponent.new(project) %>
+      <% end %>
     <% end %>
   <% end %>
+  <%= render Admin::Project::Show::EditFormComponent.new(project) if outside_slot %>
 </div>

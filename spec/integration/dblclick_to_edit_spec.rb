@@ -123,6 +123,24 @@ RSpec.describe 'Double-click to edit a locked form', type: :feature, js: true do
       expect_form_locked
     end
 
+    # A form outside the page slot (hriste's order form in a tab) cannot see disable_buttons, so it
+    # still renders the hook; only the controller's own check of the page keeps it locked. With
+    # :top there is no bottom button (which outside the slot would be enabled, see #57 /
+    # edit_button_permitted?), so the greyed-out pencil is the page's only Edit button.
+    it 'does nothing for a form outside the page slot when the only Edit button is greyed out' do
+      previous = FlexiAdmin::Config.configuration.edit_button_position
+      FlexiAdmin::Config.configuration.edit_button_position = :top
+      visit "/admin/projects/#{create(:project, :archived).id}?form_outside_slot=1"
+      expect(page).to have_css('form[data-controller~="dblclick-edit"]')
+      expect(page).to have_no_css('form[data-fa-dblclick-edit-ready]')
+
+      find_field('project[name]', disabled: true).double_click
+
+      expect_form_locked
+    ensure
+      FlexiAdmin::Config.configuration.edit_button_position = previous
+    end
+
     it 'does nothing when the host has not opted in (config.dblclick_to_edit off)' do
       FlexiAdmin::Config.configuration.dblclick_to_edit = false
       visit "/admin/projects/#{project.id}"
@@ -138,7 +156,7 @@ RSpec.describe 'Double-click to edit a locked form', type: :feature, js: true do
       expect(page).to have_css('form[data-fa-dblclick-edit-ready]')
 
       visit "/admin/projects/#{create(:project, :archived).id}"
-      expect(page).to have_css('form[data-controller~="dblclick-edit"]')
+      expect(page).to have_no_css('form[data-controller~="dblclick-edit"]')
       expect(page).to have_no_css('form[data-fa-dblclick-edit-ready]')
     end
   end

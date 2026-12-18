@@ -83,6 +83,22 @@ RSpec.describe 'Double-click to edit: what a form renders', type: :component do
       expect(page).to have_no_css('button[data-testid="fa-edit-button"][title]')
     end
 
+    # siposervis test drive: an organisation whose page greys out its buttons still carried the hook.
+    # Harmless (the controller finds no usable button) but dead markup, so the slot form leaves it out.
+    it 'a form in a show page that greys out its Edit button (disable_buttons)' do
+      context = FlexiAdmin::Components::Resource::EditButtonContext.new(disabled: true, message: 'Archivováno')
+      FlexiAdmin::Components::Resource::EditButtonContext.with(context) { render_form }
+
+      expect(page).to have_no_css(dblclick_form)
+    end
+
+    it 'a form in a show page that hides its Edit button (hide_buttons: :edit)' do
+      context = FlexiAdmin::Components::Resource::EditButtonContext.new(hidden: true)
+      FlexiAdmin::Components::Resource::EditButtonContext.with(context) { render_form }
+
+      expect(page).to have_no_css(dblclick_form)
+    end
+
     it 'one form a host opts out (dblclick_edit: false), while the rest of the app has it' do
       render_form(dblclick_edit: false)
 

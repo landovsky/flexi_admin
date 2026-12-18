@@ -376,8 +376,14 @@ module FlexiAdmin::Components::Resource
     # The edit path the double-click controller looks the page's Edit button up by
     # (dblclick_edit_controller.js); nil = no double-click to edit on this form. Only a locked form
     # of a saved record gets one: an editable form needs none, and an unsaved one has no edit path.
+    # Nor does a form in a show page's slot whose Edit button the page hides or greys out
+    # (EditButtonContext); the controller would find no usable button there anyway, and this keeps
+    # the hook out of the page. Forms outside the slot rely on that runtime check.
     def dblclick_edit_path
       return unless disabled && dblclick_edit? && resource.present? && resource_persisted? && edit_button_permitted?
+
+      page = EditButtonContext.current
+      return if page&.hidden? || page&.disabled
 
       edit_button_path
     end
