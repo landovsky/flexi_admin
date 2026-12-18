@@ -8,8 +8,7 @@ turbo-frame [id="#{context.scope_id}"
       = actions
     span.text-muted data-bulk-action-target="recordsInfo" data-total-count="#{context.resources&.count || 0}"
       span data-bulk-action-target="defaultText"
-        = context.resources&.count || 0
-        |< záznamů
+        = "#{context.resources&.count || 0} záznamů"
       span data-bulk-action-target="selectionText" style="display: none;"
         ' vybráno
         span data-bulk-action-target="counter" 0
