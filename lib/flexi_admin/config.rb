@@ -13,6 +13,16 @@ module FlexiAdmin
     # field (filter_auto_submit_controller.js). Off by default (0 / nil: only on blur or Enter);
     # opt in with e.g. FlexiAdmin::Config.configure { |c| c.live_search_delay = 350 }.
     LIVE_SEARCH_DELAY_DEFAULT = 0
+    # List state in the URL: sorting, paging and the page size of an index list are fetched as a
+    # turbo stream, so the address bar keeps the unsorted first page and a reload, Back or a shared
+    # link loses them. Opt in and the browser URL follows (fa_sort / fa_order / fa_page /
+    # fa_per_page):
+    #   :advance - each sort / page click is a history entry; Back steps back through them
+    #   :replace - the current entry is rewritten; Back leaves the list
+    #   false    - the default: the URL does not change, as before
+    # FlexiAdmin::Config.configure { |c| c.list_url_state = :advance }  (true means :advance)
+    LIST_URL_STATE_DEFAULT = false
+    LIST_URL_STATE_MODES = %i[advance replace].freeze
 
     def self.paginate_per_options
       PAGINATE_PER_OPTIONS
@@ -25,6 +35,7 @@ module FlexiAdmin
     class Store
       attr_accessor :namespace, :module_namespace, :paginate_per, :paginate_per_options,
                     :autocomplete_suggestions, :submit_button_states, :live_search_delay
+      attr_writer :list_url_state
 
       def initialize
         @paginate_per = PAGINATE_PER_DEFAULT
@@ -32,6 +43,20 @@ module FlexiAdmin
         @autocomplete_suggestions = AUTOCOMPLETE_SUGGESTIONS_DEFAULT
         @submit_button_states = SUBMIT_BUTTON_STATES_DEFAULT
         @live_search_delay = LIVE_SEARCH_DELAY_DEFAULT
+        @list_url_state = LIST_URL_STATE_DEFAULT
+      end
+
+      # :advance, :replace or nil (off). Anything else is a host typo: fail loudly at boot, not by
+      # silently leaving the URL alone.
+      def list_url_state
+        mode = @list_url_state == true ? :advance : @list_url_state
+        return nil if mode.blank? || mode == false
+
+        mode = mode.to_sym
+        return mode if LIST_URL_STATE_MODES.include?(mode)
+
+        raise ArgumentError, "FlexiAdmin list_url_state: #{@list_url_state.inspect} " \
+                             "(expected :advance, :replace or false)"
       end
     end
 

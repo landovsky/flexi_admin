@@ -299,6 +299,16 @@ dummy app at `/admin/test/form_fields` (FF-060…062).
   `comment[user_id]` → the `:user` belongs_to error).
 - Live search (opt-in): `FlexiAdmin::Config.configure { |c| c.live_search_delay = 350 }` makes the filter
   bar's search field submit 350 ms after the last keystroke. Default `0`: on blur / Enter only.
+- Sort and page in the URL (opt-in): `FlexiAdmin::Config.configure { |c| c.list_url_state = :advance }`
+  makes a header sort, a page link and the page-size select write `fa_sort` / `fa_order` /
+  `fa_page` / `fa_per_page` into the browser URL, so a reload, Back from a detail page or a shared
+  link shows the same rows. `:advance` adds a history entry per click (Back steps back through
+  sorts, as a full-page sort would); `:replace` rewrites the current entry (Back leaves the list).
+  Default `false`: the URL doesn't change. Only the page's own list writes the URL: a list
+  embedded in a detail page leaves it alone. Your index action must already honour the params on
+  a full page load (`order(fa_sort => fa_order) if fa_sorted?`,
+  `paginate(**context_params.pagination)`), and if it overrides the list's `ViewComponent`
+  template, the turbo-frame needs `data-fa-url-state=url_state`.
 
 ### Verification
 
