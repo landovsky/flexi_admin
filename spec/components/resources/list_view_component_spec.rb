@@ -69,4 +69,33 @@ RSpec.describe FlexiAdmin::Components::Resources::ListViewComponent, type: :comp
       expect(page).not_to have_css('.fa-list-empty')
     end
   end
+
+  context 'the checkbox column' do
+    let(:checkbox) { 'flexi-table .bulk-action-checkbox input[type="checkbox"]' }
+
+    it 'is on by default, so lists whose bulk actions read the selection keep working unchanged' do
+      render_list { column :full_name, label: 'Jméno' }
+
+      expect(page).to have_css(checkbox, count: 2) # select-all + one row
+    end
+
+    it 'stays on with an explicit `selectable`' do
+      render_list do
+        selectable
+        column :full_name, label: 'Jméno'
+      end
+
+      expect(page).to have_css(checkbox, count: 2)
+    end
+
+    it 'goes away with `selectable false`, for lists that have no bulk actions to select for' do
+      render_list do
+        selectable false
+        column :full_name, label: 'Jméno'
+      end
+
+      expect(page).not_to have_css(checkbox)
+      expect(page).to have_css('flexi-table', text: 'Jana Balická')
+    end
+  end
 end
