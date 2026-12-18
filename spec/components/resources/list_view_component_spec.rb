@@ -60,6 +60,10 @@ RSpec.describe FlexiAdmin::Components::Resources::ListViewComponent, type: :comp
     it 'says so under the header instead of leaving a bare header row that looks like a broken page' do
       expect(page).to have_css('flexi-table .fa-list-empty', text: 'Žádné záznamy')
     end
+
+    it 'is not counted as a data row by hosts that count rows by their classes (hriste)' do
+      expect(page).not_to have_css('flexi-table .row.border-top')
+    end
   end
 
   context 'a list with rows' do
