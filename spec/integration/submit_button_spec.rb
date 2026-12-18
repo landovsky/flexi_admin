@@ -40,6 +40,35 @@ RSpec.describe 'Submit button states', type: :feature, js: true do
     end
   end
 
+  # The save answers with the locked form, which has the bottom Edit button instead of Uložit, so no
+  # button is there to take the ✓ that waits for the re-rendered form. Upravit right away must still
+  # open the form with a plain Uložit: the ✓ describes the save that locked the form, not this edit.
+  context 'save, then Upravit again straight away (Edit at the bottom of the locked form)' do
+    let(:project) { create(:project, name: 'Původní') }
+
+    def click_bottom_edit
+      find('[data-testid="fa-edit-button"]').click
+      expect(page).to have_button('Uložit')
+    end
+
+    it 'opens the form with a plain Uložit, not the ✓ of the previous save' do
+      visit "/admin/projects/#{project.id}"
+      click_bottom_edit
+      fill_in 'project[name]', with: 'Nový název'
+      click_button 'Uložit'
+      expect(page).to have_field('project[name]', with: 'Nový název', disabled: true)
+
+      click_bottom_edit
+
+      sleep 0.2 # the controller connects a moment after the form lands; give a stale ✓ time to show
+      save = find_button('Uložit')
+      expect(save['data-submit-state']).to eq('idle')
+      expect(save[:class].split).to include('btn-primary')
+      expect(save[:class].split).not_to include('btn-success')
+      expect(save).to have_no_css('.bi-check-lg')
+    end
+  end
+
   context 'a validation failure, which the gem answers with 200 and a re-rendered form' do
     it 'shows a cross, not a checkmark, because the server header says error' do
       visit '/admin/test/submit_button'
