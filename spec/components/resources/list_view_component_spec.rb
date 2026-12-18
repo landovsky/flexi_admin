@@ -53,4 +53,20 @@ RSpec.describe FlexiAdmin::Components::Resources::ListViewComponent, type: :comp
       expect(page).to have_css('a[data-action="sorting#sort"]')
     end
   end
+
+  context 'a search or filter that matches nothing' do
+    before { render_list(resources: User.none) { column :full_name, label: 'Jméno' } }
+
+    it 'says so under the header instead of leaving a bare header row that looks like a broken page' do
+      expect(page).to have_css('flexi-table .fa-list-empty', text: 'Žádné záznamy')
+    end
+  end
+
+  context 'a list with rows' do
+    it 'shows no empty-state row' do
+      render_list { column :full_name, label: 'Jméno' }
+
+      expect(page).not_to have_css('.fa-list-empty')
+    end
+  end
 end

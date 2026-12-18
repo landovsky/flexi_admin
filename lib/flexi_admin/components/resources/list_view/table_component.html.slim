@@ -15,3 +15,8 @@ flexi-table
       - columns.each do |column|
         = render FlexiAdmin::Components::Resources::ListView::CellComponent.new(column.formatted_value(column.value[resource]),
                                                                                 **column.options)
+
+  / after the loop, so the (already loaded) relation answers empty? without another query
+  - if resources.empty?
+    .row.border-top.py-4.fa-list-empty
+      .col.text-center.text-muted = t('flexi_admin.list.empty', default: 'Žádné záznamy')
