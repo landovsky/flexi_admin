@@ -47,5 +47,7 @@
             .input-group.flex-nowrap
               label.input-group-text for=select_id = custom_label
               = select_tag filter[:name], options_for_select(filter[:options].map { |o| [o[:label], o[:value]] }, filter[:current_value]), id: select_id, class: select_classes.join(' '), include_blank: true, onchange: 'this.form.submit();'
-      .d-flex.gap-2
-        = button_tag t('flexi_admin.filters.cancel', default: 'Zrušit'), type: 'button', class: 'btn btn-outline-secondary', onclick: "window.location = window.location.pathname;"
+      / same condition as the "Aktivní filtry" badges: nothing applied, nothing to clear
+      - if active_filters.any?
+        .d-flex.gap-2
+          = button_tag t('flexi_admin.filters.cancel', default: 'Zrušit'), type: 'button', class: 'btn btn-outline-secondary', onclick: "window.location = window.location.pathname;"
