@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     post 'test/form_fields_submit', to: 'test#form_fields_submit', as: :test_form_fields_submit
     get 'test/submit_button', to: 'test#submit_button', as: :test_submit_button
     post 'test/submit_button_submit', to: 'test#submit_button_submit', as: :test_submit_button_submit
+    post 'test/flip_role/:id', to: 'test#flip_role', as: :test_flip_role
   end
 
   # Ignore favicon requests from Chrome

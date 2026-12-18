@@ -13,6 +13,14 @@ module Admin
       )
     end
 
+    # A host action on the list (a button that POSTs) which redirects back to the list with a
+    # flash: Turbo follows the redirect asking for a turbo-stream, which render_index answers.
+    def flip_role
+      user = ::User.find(params[:id])
+      user.update!(role: user.role == 'admin' ? 'user' : 'admin')
+      redirect_to admin_users_path, notice: "Role změněna: #{user.full_name} → #{user.role}", status: :see_other
+    end
+
     def autocomplete_submit
       # Handle form submission for testing
       redirect_to admin_test_autocomplete_path, notice: "Form submitted with supervisor_id: #{params[:supervisor_id]}"
