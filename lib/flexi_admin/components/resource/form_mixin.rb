@@ -7,7 +7,7 @@
 #   col-12 col-md-9
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 
 # with multiple fields (inline: true)
 # form-row
@@ -16,10 +16,10 @@
 #   col-12 col-md-9 inline-field-wrapper
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 
 module FlexiAdmin::Components::Resource
   module FormMixin
@@ -362,7 +362,7 @@ module FlexiAdmin::Components::Resource
     def resolve_field_attrs(attr_name, value, html_options, extra_class: nil)
       val = value.is_a?(Proc) ? value.call : resource.try(attr_name) || value
       input_classes = ['form-control', extra_class].compact.join(' ')
-      input_classes += ' is-invalid' if resource.present? && attr_name.present? && resource.errors[attr_name].present?
+      input_classes += ' is-invalid' if resource.present? && attr_name.present? && field_errors(attr_name).present?
       resolved_disabled = html_options[:disabled] || disabled
       [val, input_classes, resolved_disabled]
     end
@@ -386,7 +386,7 @@ module FlexiAdmin::Components::Resource
         end
         if resource.present? && attr_name.present?
           content << content_tag(:div, class: 'invalid-feedback') do
-            resource.errors[attr_name].join(' ')
+            field_errors(attr_name).join(' ')
           end
         end
 
@@ -415,7 +415,7 @@ module FlexiAdmin::Components::Resource
       end
       if resource.present? && attr_name.present?
         content << content_tag(:div, class: 'invalid-feedback') do
-          resource.errors[attr_name].join(' ')
+          field_errors(attr_name).join(' ')
         end
       end
 
@@ -533,7 +533,24 @@ module FlexiAdmin::Components::Resource
       return if resource.blank?
       return if attr_name.blank?
 
-      data.merge!(validation_error: resource.errors[attr_name].join(' ')) if resource.errors.present?
+      data.merge!(validation_error: field_errors(attr_name).join(' ')) if resource.errors.present?
+    end
+
+    # The model keeps errors on the attribute (:full_name), while fields are usually named like the
+    # params ('user[full_name]'). Tries the name as given first (hosts that copy errors under field
+    # names keep working), then the attribute in the last brackets, then for a belongs_to picker
+    # ('comment[user_id]') the association Rails reports on (:user).
+    def field_errors(attr_name)
+      name = attr_name.to_s
+      attribute = name[/\[(\w+)\]\z/, 1] || name
+      keys = [name, attribute]
+      keys << attribute.delete_suffix('_id') if attribute.end_with?('_id')
+
+      keys.uniq.each do |key|
+        messages = resource.errors[key]
+        return messages if messages.present?
+      end
+      []
     end
   end
 end
