@@ -6,8 +6,8 @@ Task hriste:#436x · 2026-12-18 · status: **analysis, no gem code changed**
 should switch the form into edit mode instead. Does that work for every input type?
 
 **Short answer:** yes for every type the gem renders, with one browser catch that decides the design.
-Every field in a locked form is `disabled`, and Chrome and Safari send **no** `dblclick` (and no `click`, `mousedown`
-or `mouseup`) from a disabled control, not even to a parent. Both do send `pointerdown` / `pointerup`.
+Every field in a locked form is `disabled`, and Chrome, Safari and Firefox send **no** `dblclick` (and no `click`, `mousedown`
+or `mouseup`) from a disabled control, not even to a parent. All three do send `pointerdown` / `pointerup`.
 So the gem has to spot the double-click itself from two `pointerdown`s. It can't just listen for `dblclick`.
 
 ## 1. How a locked form becomes editable today
@@ -32,7 +32,7 @@ What this means for the feature:
   (`order/show/page_component.html.slim:32`), while the button is in the ViewComponent header. Siposervis
   (#2qc4) is moving the button to the bottom of the form right now.
 
-## 2. Browser facts (spike: Chrome 159 headless and Safari 26.3, real input via WebDriver Actions)
+## 2. Browser facts (spike: Chrome 159 headless, Safari 26.3, Firefox 162; real input via WebDriver Actions)
 
 Scripts: `docs/proposed-changes/dblclick-to-edit-spike/` (`bundle exec ruby <script>.rb [chrome|safari]`).
 `safari.rb` / `safari.html` put a disabled control next to an enabled copy of the same control, so the enabled
@@ -40,9 +40,9 @@ copy shows what the driver can deliver at all.
 
 | Control (disabled)                             | `dblclick` reaches the form? | `pointerdown`/`pointerup` reach the form? |
 |------------------------------------------------|------------------------------|-------------------------------------------|
-| text, number, date, textarea, select           | **no** (Chrome, Safari)      | yes (Chrome, Safari)                      |
-| checkbox, radio, file                          | **no**                       | yes (checkbox: Chrome, Safari; radio/file: Chrome) |
-| `<button disabled>` (locked button-select)     | **no** (Chrome, Safari)      | yes (Chrome, Safari)                      |
+| text, number, date, textarea, select           | **no** (all three)           | yes (all three)                           |
+| checkbox, radio, file                          | **no**                       | yes (checkbox: all three; radio/file: Chrome) |
+| `<button disabled>` (locked button-select)     | **no** (all three)           | yes (all three)                           |
 | input in `<fieldset disabled>`                 | **no**                       | (same as above)                           |
 | `readonly` input, link, plain text/span        | yes                          | yes                                       |
 
@@ -51,8 +51,9 @@ copy shows what the driver can deliver at all.
   safaridriver never synthesizes a real double-click (`detail` stays 1, so there is no `dblclick`, even on a `<span>`).
   That's a driver limit, not a browser one, and one more reason to detect the double-click from `pointerdown`
   timing rather than `event.detail` or `dblclick`. It also means the integration specs will run on Chrome.
-- **Firefox:** not verified (not installed). The current HTML spec blocks only `click`/`mousedown`/`mouseup` on
-  disabled controls, which matches what Chrome and Safari do.
+- **Firefox 162:** the same as Chrome. A disabled control sends only `pointerdown`/`pointerup`; its enabled
+  copy sends everything, including `dblclick`. That matches the current HTML spec, which blocks only
+  `click`/`mousedown`/`mouseup` on disabled controls.
 
 - With CSS `pointer-events: none` on disabled controls, `dblclick` lands on the wrapper for every type,
   but this **breaks drag-selecting text inside a disabled input**, which works in Chrome today. That makes it the
@@ -155,16 +156,13 @@ Parts:
 | Ruby: controller + edit-path value on locked `FormElementComponent`, `data-fa-field` row keys in `render_form_row` / `field` / `render_custom_field` / `html_field`, `config.dblclick_to_edit`, `FormComponent dblclick_edit:` | S |
 | CSS hint (cursor + row hover) | XS |
 | Integration specs (js: true) in the dummy app, one per type in §4, plus no-op cases (no button, `disable_buttons`, link, copy button, checkbox not toggled) | M |
-| Firefox check (manual; Safari done) | XS |
 | README section + turning it on in hriste and siposervis | XS |
 | **Total** | **M, about 1–1.5 days** |
 
 ## 7. Open questions for Tomas (each with a recommendation)
 
-1. ~~Safari / Firefox~~ **Resolved for Safari (2026-12-18):** Safari 26.3 sends `pointerdown`/`pointerup` from
-   disabled controls, just like Chrome (§2). Firefox is still unverified. *Rec:* a 5-minute manual click on
-   `dblclick-to-edit-spike/safari.html` in Firefox during implementation. If it fails there, use
-   `pointer-events: none` on disabled controls for Firefox only.
+1. ~~Safari / Firefox~~ **Resolved (2026-12-18):** Safari 26.3 and Firefox 162 send `pointerdown`/`pointerup` from
+   disabled controls, just like Chrome (§2). The `pointer-events: none` fallback is not needed.
 2. **Opt-in or default?** *Rec:* gem config `dblclick_to_edit`, default `false`, turned on in hriste and
    siposervis. It changes what a double-click does, and other hosts would get that silently.
 3. **Touch devices?** *Rec:* no in v1 (mouse and pen only). Revisit if phone editing of long forms matters.
