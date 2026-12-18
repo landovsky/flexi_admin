@@ -115,7 +115,7 @@ module.exports = {
 
 ### Stimulus Controllers
 
-FlexiAdmin includes 19 Stimulus controllers that automatically register when you import the gem's JavaScript:
+FlexiAdmin includes 20 Stimulus controllers that automatically register when you import the gem's JavaScript:
 
 #### Available Controllers
 
@@ -124,6 +124,7 @@ FlexiAdmin includes 19 Stimulus controllers that automatically register when you
 - `bulk-action` - Bulk selection with persistence across pagination
 - `button-select` - Custom button selection controls
 - `datalist` - Enhanced datalist inputs
+- `dblclick-edit` - Double-click a locked form to open it for editing (opt-in, `config.dblclick_to_edit`)
 - `delete` - Confirmation dialogs for delete actions
 - `filter-auto-submit` - Auto-submit filters on change
 - `floating-toc` - Floating table of contents navigation
@@ -321,6 +322,40 @@ form into the form's frame, like the top-right pencil of `Resource::ViewComponen
   user may not `:update` it (CanCan, in `FormComponent`).
 - Label: I18n `flexi_admin.form.edit_button` (default "Upravit"); `edit_button('Změnit', icon: 'pencil', classes: 'ms-auto')`.
   Selector: `[data-testid="fa-edit-button"]`, row `.fa-edit-button-row`.
+
+#### Double-click a locked form to edit it (opt-in)
+
+On a long form the Edit button can be out of sight. With `dblclick_to_edit` on, a double-click on a
+field of a locked form does what its Edit button does: the whole form opens for editing (the same
+turbo-stream request), and the double-clicked field gets the cursor. From then on it is the usual
+edit form (Uložit / Zrušit).
+
+```ruby
+FlexiAdmin::Config.configure { |c| c.dblclick_to_edit = true }   # off by default
+```
+
+```erb
+<%= render Admin::Order::Show::EditFormComponent.new(order, dblclick_edit: false) %>  <%# this form: off %>
+<div data-fa-dblclick-ignore>…</div>   <%# a double-click in here is left to the browser %>
+```
+
+- It does only what the Edit button may do: it looks up the enabled Edit button for the form's edit
+  path (top-right pencil or the bottom one) and clicks it. No button (`hide_buttons: :edit`, no
+  `:update` right) or a greyed-out one (`disable_buttons: true`) = a double-click does nothing.
+- Every type the gem renders: text, number, date, textarea, select, checkbox, button select, rich
+  text (trix), autocomplete, custom / `field` rows. A field that stays disabled when open (computed)
+  opens the form without focusing anything. A checkbox or button select is not changed by the
+  double-click.
+- Left alone: links, enabled buttons, the copy button, the rich-text "rozbalit" toggle. Mouse and
+  pen only: touch keeps the Edit button. Off by default because it takes over the double-click
+  that selects a word (drag-select and the copy button still work).
+- Hint: on hover a locked row shows a text cursor, nothing else (`form[data-fa-dblclick-edit-ready]`),
+  and the Edit buttons' tooltip says "Upravit (nebo dvojklik na formulář)"
+  (I18n `flexi_admin.form.edit_dblclick_hint`).
+- How: browsers send no `dblclick` (nor `click`) from a disabled control, so the controller counts
+  two `pointerdown`s (Chrome, Safari, Firefox). The field is found again in the open form by its
+  input name or its row's `data-fa-field` (field name; label for `custom_field`, or `field_key:`).
+  Analysis: `docs/proposed-changes/dblclick-to-edit-analysis.md`.
 
 #### Lists, show pages, forms and filters: options
 

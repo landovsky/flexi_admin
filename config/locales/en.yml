@@ -8,3 +8,4 @@ en:
       add_row_button: "Add Row"
       remove_row_button: "Remove"
       copy: "Copy"
+      edit_dblclick_hint: "Edit (or double-click the form)"

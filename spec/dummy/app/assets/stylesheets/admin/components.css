@@ -376,3 +376,11 @@ textarea.expandable-field {
 .text-danger {
   color: #dc3545 !important;
 }
+
+/* Double-click to edit hint: text cursor only (mirrors app/assets/stylesheets/components/form.scss) */
+@media (hover: hover) {
+  form[data-fa-dblclick-edit-ready] .form-row:has(input, select, textarea, .trix-container, .autocomplete, .button-select),
+  form[data-fa-dblclick-edit-ready] .form-row:has(input, select, textarea, .trix-container, .autocomplete, .button-select) :disabled {
+    cursor: text;
+  }
+}

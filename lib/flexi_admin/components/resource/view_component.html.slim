@@ -21,7 +21,8 @@
                                       data-action="click->form#enable"
                                       class=("disabled btn-with-tooltip" if disable_buttons)
                                       disabled=("disabled" if disable_buttons)
-                                      data-tooltip=(disabled_message if disable_buttons)]
+                                      data-tooltip=(disabled_message if disable_buttons)
+                                      title=edit_button_title]
               i.bi.bi-pencil-square
           - if show_button?(:delete)
             .btn.btn-outline-danger [data-controller="delete"

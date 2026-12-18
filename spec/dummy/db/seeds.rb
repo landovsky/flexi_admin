@@ -4,6 +4,7 @@
 require 'global_id'
 
 # Clear existing data
+Project.destroy_all
 Comment.destroy_all
 User.destroy_all
 
@@ -52,3 +53,16 @@ end
 
 puts "Created #{Comment.count} comments"
 puts "Seed data created successfully!"
+
+puts "Creating demo projects (double-click to edit: /admin/projects)..."
+owner = User.find_by(email: "jan.novak@example.com")
+long_description = "<div>Rekonstrukce dětského hřiště v parku. <strong>Tři etapy</strong>: demontáž starých prvků, " \
+                   "nové dopadové plochy a montáž. Podrobnosti v <a href=\"https://example.com/projekt\">projektové dokumentaci</a>. " \
+                   "Termíny se mohou posunout podle počasí a dodávek materiálu od výrobce.</div>"
+Project.create!(name: "Hřiště Stromovka", code: "PRJ-001", website: "https://example.com/stromovka",
+                budget: 1_250_000.50, team_size: 6, starts_on: Date.new(2027, 3, 1), deadline_at: Time.zone.local(2027, 6, 30, 16, 0),
+                summary: "Kompletní rekonstrukce.\nTři etapy, viz popis.", description: long_description,
+                active: true, priority: "high", status: "running", owner:)
+Project.create!(name: "Hřiště Letná (archiv)", code: "PRJ-000", budget: 400_000, team_size: 3, starts_on: Date.new(2025, 4, 1),
+                summary: "Hotovo, archivováno.", active: false, archived: true, priority: "low", status: "done", owner:)
+puts "Created #{Project.count} projects"

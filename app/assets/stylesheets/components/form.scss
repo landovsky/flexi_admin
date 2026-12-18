@@ -126,6 +126,17 @@
   }
 }
 
+// Double-click to edit (dblclick_edit_controller.js): a locked form whose Edit button is on the page
+// shows a text cursor over its rows. Only the cursor: a background tint on hover was tried and
+// dropped (Tomas, PR #58: a locked field must not change its look on hover).
+@media (hover: hover) {
+  form[data-fa-dblclick-edit-ready] .form-row:has(input, select, textarea, .trix-container, .autocomplete, .button-select) {
+    &, :disabled {
+      cursor: text;
+    }
+  }
+}
+
 textarea.expandable-field {
   resize: none;
   overflow: hidden;
