@@ -48,6 +48,12 @@ module FlexiAdmin::Components::Resources::BulkAction
       to_s.underscore.gsub('/', '-')
     end
 
+    # `modal(context, disabled: true)`: a read-only dialog. The form fields and Spustit are disabled;
+    # Zrušit and the close × are not, so the user can always back out.
+    def modal_disabled?
+      context.options[:disabled].present?
+    end
+
     # Lock / spinner / result on "Spustit". Opt out per modal with `modal(context, submit_state: false)`.
     def submit_state?
       return context.options[:submit_state] if context.options.key?(:submit_state)
