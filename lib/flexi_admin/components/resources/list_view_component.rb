@@ -40,7 +40,7 @@ module FlexiAdmin::Components::Resources
       @resources = context.resources
       @columns = []
       @headers = []
-      @is_selectable = false
+      @is_selectable = nil # nil = default: checkboxes on
     end
 
     def render?
@@ -65,7 +65,7 @@ module FlexiAdmin::Components::Resources
     end
 
     def table
-      render FlexiAdmin::Components::Resources::ListView::TableComponent.new(headers, columns, resources, context, selectable: true)
+      render FlexiAdmin::Components::Resources::ListView::TableComponent.new(headers, columns, resources, context, selectable: @is_selectable != false)
     end
 
     def column(attribute, options = {}, &block)
