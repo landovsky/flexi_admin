@@ -32,8 +32,10 @@ module FlexiAdmin::Components::Resource
     def form(url: resource_path(resource), css_class: 'myForm section', method: :patch, label_col: 'col-md-3', field_col: 'col-md-9', **html_options, &block)
       previous_label_col = @label_col
       previous_field_col = @field_col
+      previous_edit_button_drawn = @edit_button_drawn
       @label_col = label_col
       @field_col = field_col
+      @edit_button_drawn = false # one bottom Edit button per form (#edit_button)
 
       render FlexiAdmin::Components::Resource::FormElementComponent.new(resource, url:, css_class:, method:, **html_options) do |component|
         component.with_fields do
@@ -43,6 +45,7 @@ module FlexiAdmin::Components::Resource
     ensure
       @label_col = previous_label_col
       @field_col = previous_field_col
+      @edit_button_drawn = previous_edit_button_drawn
     end
 
     def select_field(attr_name, options:, label: nil, value: nil, **html_options)
@@ -176,8 +179,14 @@ module FlexiAdmin::Components::Resource
     # submit_state: lock on submit, spinner while saving, then ✓ / ✕ until the form is touched
     # (submit_button_controller.js). Defaults to config.submit_button_states; pass false for the
     # legacy <input type="submit">.
+    #
+    # On a locked form this draws the Edit button (#edit_button) in place of the greyed-out
+    # Uložit / Zrušit, when there is one to draw (see #edit_button). edit_button: false keeps the
+    # greyed-out pair for this form; config.edit_button_position = :top keeps it everywhere.
     def submit(label = 'Uložit', cancel_button: true, cancel_button_url: nil, icon: nil, classes: '',
-               submit_state: FlexiAdmin::Config.configuration.submit_button_states)
+               submit_state: FlexiAdmin::Config.configuration.submit_button_states, edit_button: true)
+      return edit_button_row if edit_button && edit_button_available?
+
       submit_button = if submit_state
         stateful_submit_button(label, icon:, classes:)
       elsif icon.present?
@@ -197,6 +206,25 @@ module FlexiAdmin::Components::Resource
         concat submit_button
         concat cancel_btn if cancel_btn
       end
+    end
+
+    # The Edit button of a locked form, at its bottom where Uložit / Zrušit sit once it is unlocked:
+    # it fetches the edit form into the form's frame, like the top-right pencil of
+    # Resource::ViewComponent. #submit draws it by itself; call it in a form that skips #submit
+    # while locked:
+    #
+    #   = submit 'Uložit' unless disabled
+    #   = edit_button
+    #
+    # Draws nothing (so it is safe to leave in) when the form is open, was already given one, the
+    # record has no edit path (not saved yet, no edit route), the user may not update it (CanCan,
+    # FormComponent), the show page hides its Edit button (hide_buttons: :edit) or
+    # config.edit_button_position is :top. Greyed out, with the page's disabled_message as its
+    # tooltip, when the page greys out its buttons (disable_buttons: true).
+    def edit_button(label = I18n.t('flexi_admin.form.edit_button', default: 'Upravit'), icon: 'pencil-square', classes: '')
+      return ''.html_safe unless edit_button_available?
+
+      edit_button_row(label, icon:, classes:)
     end
 
     # A <button> (not <input>) so the controller can swap the indicator in front of the label.
@@ -290,6 +318,52 @@ module FlexiAdmin::Components::Resource
     end
 
     private
+
+    # A locked form of a saved record the user may edit, on a page that does not hide its Edit button.
+    def edit_button_available?
+      return false unless disabled && FlexiAdmin::Config.configuration.edit_button_at_bottom?
+      return false if @edit_button_drawn || EditButtonContext.current&.hidden?
+      return false unless resource_persisted? && edit_button_permitted?
+
+      edit_button_path.present?
+    end
+
+    # Hook: FormComponent asks CanCan. A locked form here is locked on purpose, not for lack of rights.
+    def edit_button_permitted?
+      true
+    end
+
+    def edit_button_path
+      return @edit_button_path if defined?(@edit_button_path)
+
+      @edit_button_path = begin
+        edit_resource_path(resource)
+      # NameError: a FormMixin host outside a component has no main_app to look the route up in.
+      rescue NameError, ActionController::UrlGenerationError
+        nil
+      end
+    end
+
+    def edit_button_row(label = I18n.t('flexi_admin.form.edit_button', default: 'Upravit'), icon: 'pencil-square', classes: '')
+      page = EditButtonContext.current
+      page&.drawn!
+      @edit_button_drawn = true
+      greyed_out = page&.disabled
+
+      content = safe_join([(content_tag(:i, '', class: "bi bi-#{icon} me-2") if icon.present?), label].compact)
+      button = if greyed_out
+        content_tag(:button, content, type: 'button', disabled: true, 'aria-disabled': 'true',
+                                      class: "btn btn-outline-primary disabled btn-with-tooltip #{classes}".strip,
+                                      data: { tooltip: page.message, testid: 'fa-edit-button' })
+      else
+        content_tag(:button, content, type: 'button', class: "btn btn-outline-primary #{classes}".strip,
+                                      data: { controller: 'form', action: 'click->form#enable',
+                                              'form-resource-path-value': edit_button_path,
+                                              testid: 'fa-edit-button' })
+      end
+
+      content_tag(:div, button, class: 'form-row d-flex gap-3 fa-edit-button-row')
+    end
 
     # Cancel on a saved record swaps the form back to its read-only version (form#disable fetches the
     # edit path as a turbo-stream). An unsaved record (new form, or the new form re-rendered after a

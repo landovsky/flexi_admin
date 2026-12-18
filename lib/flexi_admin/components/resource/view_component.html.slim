@@ -1,3 +1,5 @@
+/ The form first: it says whether it drew its own Edit button at the bottom (top_edit_button?).
+- form_html = rendered_form
 
 // Header
 .d-flex.justify-content-between.align-items-center.sticky-top.top-0.py-3.bg-white
@@ -11,9 +13,9 @@
   div.actions
     .d-flex.gap-2
       = actions
-      - if show_button?(:edit) || show_button?(:delete)
+      - if top_edit_button? || show_button?(:delete)
         .btn-group
-          - if show_button?(:edit)
+          - if top_edit_button?
             .btn.btn-outline-primary [data-controller="form"
                                       data-form-resource-path-value="#{edit_resource_path(resource)}"
                                       data-action="click->form#enable"
@@ -34,6 +36,6 @@
 
 .row.g-0.my-2.mb-4
   .col-12.col-md-8
-    = form
+    = form_html
 
 = content

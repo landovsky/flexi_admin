@@ -29,6 +29,24 @@ module FlexiAdmin::Components::Resource
       Array(hide_buttons).map(&:to_sym).exclude?(name)
     end
 
+    # The form slot, rendered with this page's Edit button rules (EditButtonContext), so a locked
+    # form draws its Edit button at the bottom the way this page would draw the top-right one.
+    def rendered_form
+      return @rendered_form if defined?(@rendered_form)
+
+      @rendered_form = EditButtonContext.with(edit_button_context) { form.to_s }
+    end
+
+    # The top-right pencil: left out when the form drew its own at the bottom
+    # (config.edit_button_position = :bottom), kept when it did not (a form without #submit).
+    def top_edit_button?
+      return false unless show_button?(:edit)
+      return true unless FlexiAdmin::Config.configuration.edit_button_position == :bottom
+
+      rendered_form
+      !edit_button_context.drawn?
+    end
+
     def divider
       content_tag :div, "", class: "dropdown-divider"
     end
@@ -37,6 +55,13 @@ module FlexiAdmin::Components::Resource
       resource.title
     rescue NoMethodError
       "#{resource.class.name}: title method not implemented"
+    end
+
+    private
+
+    def edit_button_context
+      @edit_button_context ||= EditButtonContext.new(hidden: !show_button?(:edit), disabled: disable_buttons.present?,
+                                                     message: disabled_message)
     end
   end
 end

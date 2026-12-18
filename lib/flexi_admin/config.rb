@@ -23,6 +23,16 @@ module FlexiAdmin
     # FlexiAdmin::Config.configure { |c| c.list_url_state = :advance }  (true means :advance)
     LIST_URL_STATE_DEFAULT = false
     LIST_URL_STATE_MODES = %i[advance replace].freeze
+    # Where a show page's Edit button sits while its form is locked:
+    #   :bottom - the default: at the bottom of the form, where Uložit / Zrušit appear once it is
+    #             unlocked (FormMixin#submit draws it instead of the greyed-out Uložit / Zrušit). The
+    #             top-right pencil of Resource::ViewComponent is left out, but only when the form
+    #             drew its own; a form that never calls #submit keeps the pencil.
+    #   :both   - bottom of the form and the top-right pencil
+    #   :top    - only the top-right pencil, the locked form shows greyed-out Uložit / Zrušit (pre-0.0.8)
+    # FlexiAdmin::Config.configure { |c| c.edit_button_position = :both }
+    EDIT_BUTTON_POSITION_DEFAULT = :bottom
+    EDIT_BUTTON_POSITIONS = %i[bottom both top].freeze
 
     def self.paginate_per_options
       PAGINATE_PER_OPTIONS
@@ -35,7 +45,7 @@ module FlexiAdmin
     class Store
       attr_accessor :namespace, :module_namespace, :paginate_per, :paginate_per_options,
                     :autocomplete_suggestions, :submit_button_states, :live_search_delay
-      attr_writer :list_url_state
+      attr_writer :list_url_state, :edit_button_position
 
       def initialize
         @paginate_per = PAGINATE_PER_DEFAULT
@@ -44,6 +54,22 @@ module FlexiAdmin
         @submit_button_states = SUBMIT_BUTTON_STATES_DEFAULT
         @live_search_delay = LIVE_SEARCH_DELAY_DEFAULT
         @list_url_state = LIST_URL_STATE_DEFAULT
+        @edit_button_position = EDIT_BUTTON_POSITION_DEFAULT
+      end
+
+      # :bottom, :both or :top (false = :top); a typo fails loudly instead of silently moving the button.
+      def edit_button_position
+        return :top if @edit_button_position == false
+
+        position = @edit_button_position.presence&.to_sym || EDIT_BUTTON_POSITION_DEFAULT
+        return position if EDIT_BUTTON_POSITIONS.include?(position)
+
+        raise ArgumentError, "FlexiAdmin edit_button_position: #{@edit_button_position.inspect} " \
+                             "(expected :bottom, :both or :top)"
+      end
+
+      def edit_button_at_bottom?
+        edit_button_position != :top
       end
 
       # :advance, :replace or nil (off). Anything else is a host typo: fail loudly at boot, not by

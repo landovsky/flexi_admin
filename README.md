@@ -292,6 +292,31 @@ means no button.
 Uses the `copy-to-clipboard` controller with `data-copy-to-clipboard-text-value`. Try it in the
 dummy app at `/admin/test/form_fields` (FF-060…062).
 
+#### Edit button at the bottom of a locked form
+
+A locked form (show page before Edit is clicked) shows **Upravit** at its bottom, where Uložit /
+Zrušit sit once it is unlocked. `submit` draws it in place of the greyed-out Uložit / Zrušit, so a
+form that calls `submit` whether or not it is locked gets it with no change. It fetches the edit
+form into the form's frame, like the top-right pencil of `Resource::ViewComponent`.
+
+```erb
+<%= submit 'Uložit' %>                         <%# locked: Upravit; unlocked: Uložit + Zrušit %>
+<%= submit 'Uložit' unless disabled %>          <%# a form that skips submit while locked… %>
+<%= edit_button %>                             <%# …adds this line (draws nothing once unlocked) %>
+<%= submit 'Uložit', edit_button: false %>      <%# this form keeps the greyed-out pair %>
+```
+
+- On a `Resource::ViewComponent` page the top-right pencil is left out when the form drew its own
+  Edit button; a form that never calls `submit` / `edit_button` keeps the pencil. The bottom button
+  follows the page: `hide_buttons: :edit` hides it, `disable_buttons: true` greys it out with
+  `disabled_message` as `data-tooltip`. The delete button stays top right.
+- No button (and the old greyed-out pair) when the record is not saved, has no edit route, or the
+  user may not `:update` it (CanCan, in `FormComponent`).
+- `FlexiAdmin::Config.configure { |c| c.edit_button_position = :both }` keeps the pencil as well;
+  `:top` is the pre-0.0.8 layout (pencil only, greyed-out pair). Default `:bottom`.
+- Label: I18n `flexi_admin.form.edit_button` (default "Upravit"); `edit_button('Změnit', icon: 'pencil', classes: 'ms-auto')`.
+  Selector: `[data-testid="fa-edit-button"]`, row `.fa-edit-button-row`.
+
 #### Lists, show pages, forms and filters: options
 
 ```slim
