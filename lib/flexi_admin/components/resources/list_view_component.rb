@@ -18,8 +18,10 @@ module FlexiAdmin::Components::Resources
         options[:label]
       end
 
+      # Sortable when the column passes sortable: (true or an attribute to sort by); an explicit
+      # sortable: false turns it off. (key? alone made sortable: false sortable too.)
       def sortable?
-        options.key?(:sortable).present? || false
+        options.key?(:sortable) && options[:sortable] != false
       end
 
       def sort_by
@@ -38,7 +40,7 @@ module FlexiAdmin::Components::Resources
       @resources = context.resources
       @columns = []
       @headers = []
-      @is_selectable = false
+      @is_selectable = nil # nil = default: checkboxes on
     end
 
     def render?
@@ -63,7 +65,7 @@ module FlexiAdmin::Components::Resources
     end
 
     def table
-      render FlexiAdmin::Components::Resources::ListView::TableComponent.new(headers, columns, resources, context, selectable: true)
+      render FlexiAdmin::Components::Resources::ListView::TableComponent.new(headers, columns, resources, context, selectable: @is_selectable != false)
     end
 
     def column(attribute, options = {}, &block)

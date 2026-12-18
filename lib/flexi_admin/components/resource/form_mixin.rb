@@ -7,7 +7,7 @@
 #   col-12 col-md-9
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 
 # with multiple fields (inline: true)
 # form-row
@@ -16,10 +16,10 @@
 #   col-12 col-md-9 inline-field-wrapper
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 #     field-wrapper
 #       field
-#       validation-error (if resource.errors[attr_name].present?)
+#       validation-error (if field_errors(attr_name).present?)
 
 module FlexiAdmin::Components::Resource
   module FormMixin
@@ -74,6 +74,19 @@ module FlexiAdmin::Components::Resource
       render_standard_field(:text, attr_name, value, html_options)
     end
 
+    # A masked input in the usual labelled row with errors. Never echoes a value (not even a virtual
+    # password the resource keeps after a failed save). autocomplete defaults to 'new-password' so
+    # the browser does not autofill the saved one; pass autocomplete: 'current-password' for sign-in.
+    #
+    #   = password_field 'user[password]', label: 'Heslo', required: true
+    def password_field(attr_name, label: nil, **html_options)
+      html_options = html_options.reverse_merge(autocomplete: 'new-password').merge(value: nil)
+      field = render_standard_field(:password, attr_name, nil, html_options)
+      field_wrapper = render_field_wrapper(field, attr_name, copy_button: false)
+
+      inline ? field_wrapper : render_form_row(attr_name, field_wrapper, label:, required: html_options[:required])
+    end
+
     def number_field(attr_name, label: nil, value: nil, step: 0.01, **html_options)
       field = render_standard_field(:number, attr_name, value, html_options.merge(step: step.to_s))
       field_wrapper = render_field_wrapper(field, attr_name)
@@ -95,6 +108,7 @@ module FlexiAdmin::Components::Resource
       options = {
         type: 'checkbox',
         name: attr_name,
+        id: field_dom_id(attr_name),
         class: 'form-check-input',
         value: 1,
         checked: val,
@@ -133,7 +147,7 @@ module FlexiAdmin::Components::Resource
     end
 
     def text_area_field_tag(attr_name, value: nil, **html_options)
-      content_tag(:textarea, value, html_options.merge(name: attr_name, class: 'form-control'))
+      content_tag(:textarea, value, { id: field_dom_id(attr_name) }.merge(html_options).merge(name: attr_name, class: 'form-control'))
     end
 
     # Trix field
@@ -327,7 +341,7 @@ module FlexiAdmin::Components::Resource
       merge_model_error!(data, attr_name)
 
       content_tag(:textarea, val, {
-        name: attr_name, class: input_classes, rows: 1, data:, disabled: resolved_disabled
+        name: attr_name, id: field_dom_id(attr_name), class: input_classes, rows: 1, data:, disabled: resolved_disabled
       }.merge(html_options.except(:disabled)))
     end
 
@@ -341,22 +355,23 @@ module FlexiAdmin::Components::Resource
       return ''.html_safe if type == :submit
 
       content_tag(:input, nil, {
-        type:, name: attr_name, value: val, class: input_classes, data:, disabled: resolved_disabled
+        type:, name: attr_name, id: field_dom_id(attr_name), value: val, class: input_classes, data:, disabled: resolved_disabled
       }.merge(html_options.except(:disabled)))
     end
 
     def resolve_field_attrs(attr_name, value, html_options, extra_class: nil)
       val = value.is_a?(Proc) ? value.call : resource.try(attr_name) || value
       input_classes = ['form-control', extra_class].compact.join(' ')
-      input_classes += ' is-invalid' if resource.present? && attr_name.present? && resource.errors[attr_name].present?
+      input_classes += ' is-invalid' if resource.present? && attr_name.present? && field_errors(attr_name).present?
       resolved_disabled = html_options[:disabled] || disabled
       [val, input_classes, resolved_disabled]
     end
 
-    def render_field_wrapper(field, attr_name)
+    # copy_button: false skips the copy button a locked form puts on each field (a password is empty).
+    def render_field_wrapper(field, attr_name, copy_button: true)
       content_tag(:div, class: inline ? 'inline-field' : 'field-wrapper') do
         content = []
-        if disabled && attr_name.present?
+        if disabled && attr_name.present? && copy_button
           content << content_tag(:div, class: 'copy-field-wrapper', data: { controller: 'copy-to-clipboard' }) do
             field_content = []
             field_content << field
@@ -371,7 +386,7 @@ module FlexiAdmin::Components::Resource
         end
         if resource.present? && attr_name.present?
           content << content_tag(:div, class: 'invalid-feedback') do
-            resource.errors[attr_name].join(' ')
+            field_errors(attr_name).join(' ')
           end
         end
 
@@ -391,6 +406,7 @@ module FlexiAdmin::Components::Resource
       content << content_tag(:select,
                               {
                                 name: attr_name,
+                                id: field_dom_id(attr_name),
                                 class: 'form-select',
                                 data: data,
                                 disabled:
@@ -399,7 +415,7 @@ module FlexiAdmin::Components::Resource
       end
       if resource.present? && attr_name.present?
         content << content_tag(:div, class: 'invalid-feedback') do
-          resource.errors[attr_name].join(' ')
+          field_errors(attr_name).join(' ')
         end
       end
 
@@ -506,11 +522,35 @@ module FlexiAdmin::Components::Resource
       end
     end
 
+    # The id label_tag(attr_name) points its `for` at (Rails' sanitize_to_id), so clicking the label
+    # focuses the input and Capybara can fill_in by label: 'user[full_name]' -> 'user_full_name'.
+    # An id: in html_options still wins.
+    def field_dom_id(attr_name)
+      attr_name.to_s.delete(']').tr('^-a-zA-Z0-9:.', '_').presence
+    end
+
     def merge_model_error!(data, attr_name)
       return if resource.blank?
       return if attr_name.blank?
 
-      data.merge!(validation_error: resource.errors[attr_name].join(' ')) if resource.errors.present?
+      data.merge!(validation_error: field_errors(attr_name).join(' ')) if resource.errors.present?
+    end
+
+    # The model keeps errors on the attribute (:full_name), while fields are usually named like the
+    # params ('user[full_name]'). Tries the name as given first (hosts that copy errors under field
+    # names keep working), then the attribute in the last brackets, then for a belongs_to picker
+    # ('comment[user_id]') the association Rails reports on (:user).
+    def field_errors(attr_name)
+      name = attr_name.to_s
+      attribute = name[/\[(\w+)\]\z/, 1] || name
+      keys = [name, attribute]
+      keys << attribute.delete_suffix('_id') if attribute.end_with?('_id')
+
+      keys.uniq.each do |key|
+        messages = resource.errors[key]
+        return messages if messages.present?
+      end
+      []
     end
   end
 end

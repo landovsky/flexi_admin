@@ -9,6 +9,10 @@ module FlexiAdmin
     # Submit buttons lock, spin while saving and then show ✓ / ✕ (submit_button_controller.js).
     # Set to false to get the plain pre-0.0.8 <input type="submit"> everywhere.
     SUBMIT_BUTTON_STATES_DEFAULT = true
+    # Live search: the list filters this many ms after the last keystroke in the filter bar's search
+    # field (filter_auto_submit_controller.js). Off by default (0 / nil: only on blur or Enter);
+    # opt in with e.g. FlexiAdmin::Config.configure { |c| c.live_search_delay = 350 }.
+    LIVE_SEARCH_DELAY_DEFAULT = 0
 
     def self.paginate_per_options
       PAGINATE_PER_OPTIONS
@@ -20,13 +24,14 @@ module FlexiAdmin
 
     class Store
       attr_accessor :namespace, :module_namespace, :paginate_per, :paginate_per_options,
-                    :autocomplete_suggestions, :submit_button_states
+                    :autocomplete_suggestions, :submit_button_states, :live_search_delay
 
       def initialize
         @paginate_per = PAGINATE_PER_DEFAULT
         @paginate_per_options = PAGINATE_PER_OPTIONS
         @autocomplete_suggestions = AUTOCOMPLETE_SUGGESTIONS_DEFAULT
         @submit_button_states = SUBMIT_BUTTON_STATES_DEFAULT
+        @live_search_delay = LIVE_SEARCH_DELAY_DEFAULT
       end
     end
 

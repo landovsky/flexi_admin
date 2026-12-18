@@ -21,9 +21,9 @@
             = link_to helpers.url_for(params: new_params), class: 'text-white ms-1', title: "Odebrat filtr" do
               i.bi.bi-x
   .form-bar.w-100
-    = form_with url: '', method: :get, local: true, html: { class: 'd-flex align-items-center flex-row flex-wrap gap-2 w-100 filter-bar', style: '', data: { controller: 'filter-auto-submit' } } do
+    = form_with url: '', method: :get, local: true, html: { class: 'd-flex align-items-center flex-row flex-wrap gap-2 w-100 filter-bar', style: '', data: { controller: 'filter-auto-submit', filter_auto_submit_delay_value: live_search_delay } } do
       - if search_field
-        div(style="flex: 1 1 auto; min-width: 250px; max-width: 500px;" data-action="focusout->filter-auto-submit#submitOnBlur")
+        div(style="flex: 1 1 auto; min-width: 250px; max-width: 500px;" data-action="focusout->filter-auto-submit#submitOnBlur input->filter-auto-submit#submitDebounced")
           = search_field
       - filter_configs.each do |filter|
         - custom_label = field_labels[filter[:name].to_s] || filter[:label]
@@ -47,5 +47,7 @@
             .input-group.flex-nowrap
               label.input-group-text for=select_id = custom_label
               = select_tag filter[:name], options_for_select(filter[:options].map { |o| [o[:label], o[:value]] }, filter[:current_value]), id: select_id, class: select_classes.join(' '), include_blank: true, onchange: 'this.form.submit();'
-      .d-flex.gap-2
-        = button_tag t('flexi_admin.filters.cancel', default: 'Zrušit'), type: 'button', class: 'btn btn-outline-secondary', onclick: "window.location = window.location.pathname;"
+      / same condition as the "Aktivní filtry" badges: nothing applied, nothing to clear
+      - if active_filters.any?
+        .d-flex.gap-2
+          = button_tag t('flexi_admin.filters.cancel', default: 'Zrušit'), type: 'button', class: 'btn btn-outline-secondary', onclick: "window.location = window.location.pathname;"
