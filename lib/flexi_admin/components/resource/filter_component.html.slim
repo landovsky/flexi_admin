@@ -21,9 +21,9 @@
             = link_to helpers.url_for(params: new_params), class: 'text-white ms-1', title: "Odebrat filtr" do
               i.bi.bi-x
   .form-bar.w-100
-    = form_with url: '', method: :get, local: true, html: { class: 'd-flex align-items-center flex-row flex-wrap gap-2 w-100 filter-bar', style: '', data: { controller: 'filter-auto-submit' } } do
+    = form_with url: '', method: :get, local: true, html: { class: 'd-flex align-items-center flex-row flex-wrap gap-2 w-100 filter-bar', style: '', data: { controller: 'filter-auto-submit', filter_auto_submit_delay_value: live_search_delay } } do
       - if search_field
-        div(style="flex: 1 1 auto; min-width: 250px; max-width: 500px;" data-action="focusout->filter-auto-submit#submitOnBlur")
+        div(style="flex: 1 1 auto; min-width: 250px; max-width: 500px;" data-action="focusout->filter-auto-submit#submitOnBlur input->filter-auto-submit#submitDebounced")
           = search_field
       - filter_configs.each do |filter|
         - custom_label = field_labels[filter[:name].to_s] || filter[:label]

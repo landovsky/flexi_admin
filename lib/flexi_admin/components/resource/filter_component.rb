@@ -21,6 +21,11 @@ module FlexiAdmin::Components::Resource
       end
     end
 
+    # ms after the last keystroke in the search field before the list filters (0 = only on blur / Enter)
+    def live_search_delay
+      FlexiAdmin::Config.configuration.live_search_delay.to_i
+    end
+
     def filter_configs
       return [] unless filters && filter_options.present?
 
