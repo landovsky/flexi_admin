@@ -41,7 +41,10 @@ module FlexiAdmin::Controllers::ResourcesController
   end
 
   def render_index(resources, target: nil)
-    target = target || (fa_sorting_active? ? resource_class.model_name.plural : context_params.frame)
+    # '_top' is the fallback when the request names no frame (Turbo following a POST -> redirect
+    # to the list); it is no element, so the list's own frame is replaced, as for sorting.
+    list_frame = fa_sorting_active? || context_params.frame == '_top'
+    target ||= list_frame ? resource_class.model_name.plural : context_params.frame
 
     respond_to do |format|
       format.html do
@@ -52,9 +55,11 @@ module FlexiAdmin::Controllers::ResourcesController
       end
       format.turbo_stream do
         component_class = namespaced_class('namespace', resource_class.name, "ResourcesComponent")
-        render turbo_stream: turbo_stream.replace(target, component_class.new(resources, context_params: context_params,
-                                                                                         scope: resource_class.model_name.plural,
-                                                                                         parent: parent_instance))
+        list = turbo_stream.replace(target, component_class.new(resources, context_params: context_params,
+                                                                          scope: resource_class.model_name.plural,
+                                                                          parent: parent_instance))
+        # a flash here came with the redirect; without the toasts stream it would be used up unseen
+        render turbo_stream: flash.any? ? [list, append_toasts] : list
       end
     end
   end
