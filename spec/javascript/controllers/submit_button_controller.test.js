@@ -228,6 +228,26 @@ describe('SubmitButtonController', () => {
       expect(button().dataset.submitState).toBe('idle');
     });
 
+    // Edit at the bottom (config.edit_button_position): the locked form after save has the Edit
+    // button instead of Uložit, so nothing takes the result. Upravit straight away re-renders the
+    // form with Uložit again; the ✓ of the save that locked it must not land there.
+    it('drops the result when the re-rendered form has no submit button to show it', async () => {
+      await mount();
+      submit();
+      turbo('submit-start');
+      turbo('before-fetch-response', { fetchResponse: fetchResponse({ header: 'success' }) });
+      turbo('submit-end', { success: true });
+
+      form().outerHTML = '<form id="user_1"><input name="user[full_name]" value="Jan" disabled>' +
+                         '<button type="button">Upravit</button></form>';
+      await tick(5); // Upravit is a click and a fetch later, never in the same task
+      form().outerHTML = formHTML('user_1');
+      await tick();
+
+      expect(button().dataset.submitState).toBe('idle');
+      expect(button().classList.contains('btn-success')).toBe(false);
+    });
+
     it('keeps a button rendered disabled (read-only form after save) disabled while showing ✓', async () => {
       await mount();
       submit();
