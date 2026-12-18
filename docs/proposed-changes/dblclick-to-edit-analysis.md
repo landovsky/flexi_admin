@@ -1,6 +1,13 @@
 # Double-click a field to edit — analysis
 
-Task hriste:#436x · 2026-12-18 · status: **analysis, no gem code changed**
+Task hriste:#436x · 2026-12-18 · status: **built** (branch `feat/dblclick-to-edit-436x`), Tomas test-drives it in siposervis before merging
+
+**Decided (2026-12-18, Tomas: "build it" after the demo):** the recommendations below. Opt-in
+`config.dblclick_to_edit` (off by default), mouse/pen only, focus only (no pickers opened), hover hint +
+Edit-button tooltip, no keyboard shortcut, no double-click without a usable Edit button. #2qc4 merged
+first (PR #57, Edit button also at the bottom); its button keeps `click->form#enable` + the edit path,
+so the lookup finds either button. Tomas's scope: a double-click opens the *whole* form, the user then
+works as usual; the focused field is a convenience.
 
 **Request (Tomas):** on a long form the Edit button can be below the fold. A double-click on a field
 should switch the form into edit mode instead. Does that work for every input type?

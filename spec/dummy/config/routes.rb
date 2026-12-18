@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   # Define admin routes
   namespace :admin do
+    resources :projects, concerns: :resourceful
     resources :users, concerns: :resourceful do
       resources :comments
     end

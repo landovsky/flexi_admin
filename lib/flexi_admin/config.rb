@@ -36,6 +36,15 @@ module FlexiAdmin
     EDIT_BUTTON_POSITION_DEFAULT = :both
     EDIT_BUTTON_POSITIONS = %i[bottom both top].freeze
 
+    # Double-click to edit: a double-click on a field of a locked form does what the page's Edit
+    # button does (the whole form opens for editing; the double-clicked field gets the cursor).
+    # Only when that button is on the page and enabled, so permissions, disable_buttons and
+    # hide_buttons: :edit still decide. Mouse and pen only. Off by default, because it takes over the
+    # double-click that selects a word. Opt in:
+    #   FlexiAdmin::Config.configure { |c| c.dblclick_to_edit = true }
+    # Per form: FormComponent.new(resource, dblclick_edit: false). Per area: data-fa-dblclick-ignore.
+    DBLCLICK_TO_EDIT_DEFAULT = false
+
     def self.paginate_per_options
       PAGINATE_PER_OPTIONS
     end
@@ -46,7 +55,8 @@ module FlexiAdmin
 
     class Store
       attr_accessor :namespace, :module_namespace, :paginate_per, :paginate_per_options,
-                    :autocomplete_suggestions, :submit_button_states, :live_search_delay
+                    :autocomplete_suggestions, :submit_button_states, :live_search_delay,
+                    :dblclick_to_edit
       attr_writer :list_url_state, :edit_button_position
 
       def initialize
@@ -57,6 +67,7 @@ module FlexiAdmin
         @live_search_delay = LIVE_SEARCH_DELAY_DEFAULT
         @list_url_state = LIST_URL_STATE_DEFAULT
         @edit_button_position = EDIT_BUTTON_POSITION_DEFAULT
+        @dblclick_to_edit = DBLCLICK_TO_EDIT_DEFAULT
       end
 
       # :bottom, :both or :top (false = :top); a typo fails loudly instead of silently moving the button.
