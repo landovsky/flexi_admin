@@ -18,8 +18,9 @@ module FlexiAdmin::Components::Resource
       @html_options_except_data = html_options.except(:data)
     end
 
+    # Same value as before ("user_1"), but from frame_id: #identifier may be a model column.
     def form_id
-      resource.try(:identifier) || "form"
+      resource.try(:frame_id) || "form"
     end
 
     def merge_data_keys(data)
