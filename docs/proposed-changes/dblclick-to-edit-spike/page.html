@@ -1,0 +1,22 @@
+<!doctype html><html><head><style>
+.pe-none-mode input:disabled, .pe-none-mode select:disabled, .pe-none-mode textarea:disabled { pointer-events:none }
+.row{margin:8px;padding:4px;border:1px solid #ccc;width:400px}
+</style></head><body>
+<form id="f">
+<div class="row" id="w-text"><input id="text" type="text" value="hello world" disabled></div>
+<div class="row" id="w-number"><input id="number" type="number" value="12" disabled></div>
+<div class="row" id="w-date"><input id="date" type="date" value="2026-01-02" disabled></div>
+<div class="row" id="w-textarea"><textarea id="textarea" disabled>multi line</textarea></div>
+<div class="row" id="w-select"><select id="select" disabled><option>A</option></select></div>
+<div class="row" id="w-checkbox"><input id="checkbox" type="checkbox" disabled></div>
+<div class="row" id="w-radio"><input id="radio" type="radio" disabled></div>
+<div class="row" id="w-file"><input id="file" type="file" disabled></div>
+<div class="row" id="w-readonly"><input id="readonly" type="text" value="ro" readonly></div>
+<div class="row" id="w-button"><button id="button" type="button" disabled>btn</button></div>
+<div class="row" id="w-fieldset"><fieldset disabled><input id="fsinput" type="text" value="in fieldset"></fieldset></div>
+<div class="row" id="w-link"><a id="link" href="#x">a link</a> plain text <span id="span">spantext</span></div>
+</form>
+<script>
+window.log=[];
+document.getElementById('f').addEventListener('dblclick', e => { log.push({target:e.target.id, row:e.target.closest('.row')?.id}); });
+</script></body></html>
