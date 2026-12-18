@@ -56,4 +56,19 @@ RSpec.describe FlexiAdmin::Components::Resource::FilterComponent, type: :compone
       expect(page).to have_css('input[type=checkbox][name="roles[]"]', count: 2)
     end
   end
+
+  context 'the "Zrušit" (clear filters) button' do
+    it 'is absent on a fresh list, where there is nothing to clear' do
+      render_filters
+
+      expect(page).not_to have_button('Zrušit')
+    end
+
+    it 'appears once a filter is applied, next to the "Aktivní filtry" badges it clears' do
+      with_request_url('/admin/users') { render_filters(params: { status: 'inactive' }) }
+
+      expect(page).to have_text('Aktivní filtry')
+      expect(page).to have_button('Zrušit')
+    end
+  end
 end
