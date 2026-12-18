@@ -1,0 +1,7 @@
+= modal(context, disabled: true) do
+  = form do
+    .alert.alert-warning data-testid="blocked-warning"
+      | Tuhle akci nelze s tímto výběrem spustit.
+    .mb-3
+      label.form-label for="blocked_note" Poznámka
+      input.form-control type="text" id="blocked_note" name="blocked_note"

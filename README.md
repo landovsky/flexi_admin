@@ -259,6 +259,20 @@ status, a network failure or a Turbo error counts as ✕. In custom actions, cal
 - Uses Bootstrap's `spinner-border` and the Bootstrap Icons `bi-check-lg` / `bi-x-lg`.
 - Try it in the dummy app at `/admin/test/submit_button`, or on the Users list under Akce → Test submitu.
 
+#### Blocked bulk-action modal: `modal(context, disabled: true)`
+
+When the selection can't run the action, render the modal with `disabled: true` and explain why in the
+body. The form fields (one `fieldset[disabled]` around the body) and "Spustit" are disabled. "Zrušit"
+and the close × stay enabled, so the user can always cancel.
+
+```erb
+<%= modal(context, disabled: !selection.valid?) do %>
+  <%= form do %> … <% end %>
+<% end %>
+```
+
+Try it on the Users list under Akce → Test blokace.
+
 #### Copy button on a form row
 
 A disabled text field in a locked form gets a copy button by itself (it copies the input's value).
