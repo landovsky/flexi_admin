@@ -108,6 +108,7 @@ module FlexiAdmin::Components::Resource
       options = {
         type: 'checkbox',
         name: attr_name,
+        id: field_dom_id(attr_name),
         class: 'form-check-input',
         value: 1,
         checked: val,
@@ -146,7 +147,7 @@ module FlexiAdmin::Components::Resource
     end
 
     def text_area_field_tag(attr_name, value: nil, **html_options)
-      content_tag(:textarea, value, html_options.merge(name: attr_name, class: 'form-control'))
+      content_tag(:textarea, value, { id: field_dom_id(attr_name) }.merge(html_options).merge(name: attr_name, class: 'form-control'))
     end
 
     # Trix field
@@ -340,7 +341,7 @@ module FlexiAdmin::Components::Resource
       merge_model_error!(data, attr_name)
 
       content_tag(:textarea, val, {
-        name: attr_name, class: input_classes, rows: 1, data:, disabled: resolved_disabled
+        name: attr_name, id: field_dom_id(attr_name), class: input_classes, rows: 1, data:, disabled: resolved_disabled
       }.merge(html_options.except(:disabled)))
     end
 
@@ -354,7 +355,7 @@ module FlexiAdmin::Components::Resource
       return ''.html_safe if type == :submit
 
       content_tag(:input, nil, {
-        type:, name: attr_name, value: val, class: input_classes, data:, disabled: resolved_disabled
+        type:, name: attr_name, id: field_dom_id(attr_name), value: val, class: input_classes, data:, disabled: resolved_disabled
       }.merge(html_options.except(:disabled)))
     end
 
@@ -405,6 +406,7 @@ module FlexiAdmin::Components::Resource
       content << content_tag(:select,
                               {
                                 name: attr_name,
+                                id: field_dom_id(attr_name),
                                 class: 'form-select',
                                 data: data,
                                 disabled:
@@ -518,6 +520,13 @@ module FlexiAdmin::Components::Resource
                     end
                   ])
       end
+    end
+
+    # The id label_tag(attr_name) points its `for` at (Rails' sanitize_to_id), so clicking the label
+    # focuses the input and Capybara can fill_in by label: 'user[full_name]' -> 'user_full_name'.
+    # An id: in html_options still wins.
+    def field_dom_id(attr_name)
+      attr_name.to_s.delete(']').tr('^-a-zA-Z0-9:.', '_').presence
     end
 
     def merge_model_error!(data, attr_name)
