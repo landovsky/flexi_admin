@@ -306,14 +306,19 @@ form into the form's frame, like the top-right pencil of `Resource::ViewComponen
 <%= submit 'Uložit', edit_button: false %>      <%# this form keeps the greyed-out pair %>
 ```
 
-- On a `Resource::ViewComponent` page the top-right pencil is left out when the form drew its own
-  Edit button; a form that never calls `submit` / `edit_button` keeps the pencil. The bottom button
-  follows the page: `hide_buttons: :edit` hides it, `disable_buttons: true` greys it out with
-  `disabled_message` as `data-tooltip`. The delete button stays top right.
+- Default `edit_button_position = :both`: the top-right pencil of `Resource::ViewComponent` stays
+  and the bottom button is added, so nothing a host had disappears. `:bottom` leaves the pencil
+  out when the form drew its own Edit button (a form that never calls `submit` / `edit_button`
+  keeps the pencil); good for short forms where both would be on screen at once. `:top` is the
+  pre-0.0.8 layout (pencil only, greyed-out pair).
+  `FlexiAdmin::Config.configure { |c| c.edit_button_position = :bottom }`
+- The bottom button follows the page: `hide_buttons: :edit` hides it, `disable_buttons: true`
+  greys it out with `disabled_message` as `data-tooltip`. The delete button stays top right. This
+  works for the form in the page's `form` slot; a form rendered elsewhere on the page (in a tab
+  after the component) does not see the page, so override `edit_button_permitted?` in that form
+  component if the record must not be edited (`def edit_button_permitted? = super && !resource.discarded?`).
 - No button (and the old greyed-out pair) when the record is not saved, has no edit route, or the
   user may not `:update` it (CanCan, in `FormComponent`).
-- `FlexiAdmin::Config.configure { |c| c.edit_button_position = :both }` keeps the pencil as well;
-  `:top` is the pre-0.0.8 layout (pencil only, greyed-out pair). Default `:bottom`.
 - Label: I18n `flexi_admin.form.edit_button` (default "Upravit"); `edit_button('Změnit', icon: 'pencil', classes: 'ms-auto')`.
   Selector: `[data-testid="fa-edit-button"]`, row `.fa-edit-button-row`.
 

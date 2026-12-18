@@ -328,7 +328,11 @@ module FlexiAdmin::Components::Resource
       edit_button_path.present?
     end
 
-    # Hook: FormComponent asks CanCan. A locked form here is locked on purpose, not for lack of rights.
+    # Hook: FormComponent asks CanCan. Override it in a form component to keep the bottom button off a
+    # record that must not be edited (hriste: a discarded order whose form is outside the page's slot,
+    # so disable_buttons does not reach it):
+    #
+    #   def edit_button_permitted? = super && !resource.discarded?
     def edit_button_permitted?
       true
     end

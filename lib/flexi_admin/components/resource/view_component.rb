@@ -37,8 +37,8 @@ module FlexiAdmin::Components::Resource
       @rendered_form = EditButtonContext.with(edit_button_context) { form.to_s }
     end
 
-    # The top-right pencil: left out when the form drew its own at the bottom
-    # (config.edit_button_position = :bottom), kept when it did not (a form without #submit).
+    # The top-right pencil: with config.edit_button_position = :bottom left out when the form drew
+    # its own at the bottom, kept when it did not (a form without #submit). Always there with :both.
     def top_edit_button?
       return false unless show_button?(:edit)
       return true unless FlexiAdmin::Config.configuration.edit_button_position == :bottom

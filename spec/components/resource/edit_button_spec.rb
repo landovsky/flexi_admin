@@ -4,7 +4,8 @@ require 'rails_helper'
 
 # Tomas: "Edit button in top right corner is too far" — on a long or wide form the pencil sits at the
 # other end of the screen from the fields. A locked form now carries its own Edit button at the
-# bottom, where Uložit / Zrušit appear once it is unlocked.
+# bottom, where Uložit / Zrušit appear once it is unlocked. Then: "is it possible to have the buttons
+# at both positions?" — so both is the default and :bottom / :top are the one-place layouts.
 RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
   let(:user) { create(:user, full_name: 'Jana Nová') }
   let(:bottom_edit) { '.fa-edit-button-row button[data-testid="fa-edit-button"]' }
@@ -100,6 +101,10 @@ RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
 
         expect { FlexiAdmin::Config.configuration.edit_button_position }.to raise_error(ArgumentError, /botom/)
       end
+
+      it 'defaults to :both' do
+        expect(FlexiAdmin::Config::Store.new.edit_button_position).to eq(:both)
+      end
     end
 
     context 'a user without the right to update (CanCan)' do
@@ -117,6 +122,20 @@ RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
 
         expect(page).to have_no_css(bottom_edit)
         expect(page).to have_button('Uložit', disabled: true)
+      end
+    end
+    context 'a form rendered outside the page slot, for a record that must stay locked (hriste: discarded order)' do
+      it 'stays off when the form component overrides edit_button_permitted?' do
+        component = Class.new(form_class) do
+          private
+
+          def edit_button_permitted? = false
+        end.new(user, disabled: true)
+        component.body = [-> { submit }]
+
+        with_request_url("/admin/users/#{user.id}") { render_inline(component) }
+
+        expect(page).to have_no_css(bottom_edit)
       end
     end
   end
@@ -154,7 +173,18 @@ RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
       end
     end
 
-    context 'a locked form that draws its own Edit button' do
+    context 'the default (config.edit_button_position = :both): Tomas wants it in both places' do
+      it 'keeps the top-right pencil and adds the bottom one, so nothing a host had disappears' do
+        render_page
+
+        expect(page).to have_css(bottom_edit)
+        expect(page).to have_css(top_edit)
+      end
+    end
+
+    context 'config.edit_button_position = :bottom (short forms: both would be on screen at once)' do
+      before { FlexiAdmin::Config.configuration.edit_button_position = :bottom }
+
       it 'leaves out the top-right pencil, so there is one Edit button and it is next to the fields' do
         render_page
 
@@ -167,10 +197,8 @@ RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
 
         expect(page).to have_css('.actions .btn[data-controller="delete"]')
       end
-    end
 
-    context 'a form that never calls submit (nothing to draw it)' do
-      it 'keeps the top-right pencil, so the page does not lose its only Edit button' do
+      it 'keeps the pencil when the form never calls submit, so the page does not lose its only Edit button' do
         render_page(form: form_component(body: []))
 
         expect(page).to have_css(top_edit)
@@ -194,16 +222,6 @@ RSpec.describe 'Edit button at the bottom of a locked form', type: :component do
 
         expect(page).to have_css("#{bottom_edit}.disabled[disabled][data-tooltip='Zakázka je smazaná']", text: 'Upravit')
         expect(page).to have_no_css("#{bottom_edit}[data-action]")
-      end
-    end
-
-    context 'config.edit_button_position = :both' do
-      it 'shows the top-right pencil as well' do
-        FlexiAdmin::Config.configuration.edit_button_position = :both
-        render_page
-
-        expect(page).to have_css(bottom_edit)
-        expect(page).to have_css(top_edit)
       end
     end
 

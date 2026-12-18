@@ -24,14 +24,16 @@ module FlexiAdmin
     LIST_URL_STATE_DEFAULT = false
     LIST_URL_STATE_MODES = %i[advance replace].freeze
     # Where a show page's Edit button sits while its form is locked:
-    #   :bottom - the default: at the bottom of the form, where Uložit / Zrušit appear once it is
-    #             unlocked (FormMixin#submit draws it instead of the greyed-out Uložit / Zrušit). The
-    #             top-right pencil of Resource::ViewComponent is left out, but only when the form
-    #             drew its own; a form that never calls #submit keeps the pencil.
-    #   :both   - bottom of the form and the top-right pencil
+    #   :both   - the default: the top-right pencil of Resource::ViewComponent as before, plus an Edit
+    #             button at the bottom of the form, where Uložit / Zrušit appear once it is unlocked
+    #             (FormMixin#submit draws it instead of the greyed-out Uložit / Zrušit). Nothing a
+    #             host had disappears.
+    #   :bottom - only the bottom one: the pencil is left out, but only when the form drew its own
+    #             (a form that never calls #submit keeps the pencil). For short forms, where both
+    #             would be on screen at once.
     #   :top    - only the top-right pencil, the locked form shows greyed-out Uložit / Zrušit (pre-0.0.8)
-    # FlexiAdmin::Config.configure { |c| c.edit_button_position = :both }
-    EDIT_BUTTON_POSITION_DEFAULT = :bottom
+    # FlexiAdmin::Config.configure { |c| c.edit_button_position = :bottom }
+    EDIT_BUTTON_POSITION_DEFAULT = :both
     EDIT_BUTTON_POSITIONS = %i[bottom both top].freeze
 
     def self.paginate_per_options
