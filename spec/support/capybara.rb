@@ -50,6 +50,15 @@ RSpec.configure do |config|
     Capybara.current_driver = :rack_test
   end
 
+  # Capybara's reset leaves sessionStorage alone, and truncation restarts ids, so the bulk-action
+  # selection saved by one example (ids ["1"]) came back pre-checked in the next one, and its
+  # click unchecked the box. Declared after the hook above, so it runs before it, on the JS session.
+  config.after(:each, type: :feature, js: true) do
+    page.execute_script('window.sessionStorage.clear(); window.localStorage.clear();')
+  rescue StandardError
+    nil
+  end
+
   # Save screenshot on failure for JS tests
   config.after(:each, type: :feature) do |example|
     if example.metadata[:js] && example.exception
@@ -65,3 +74,21 @@ RSpec.configure do |config|
     end
   end
 end
+
+# Chrome 15x rejects the wildcard origin Capybara 3.40 sends when it resets a session
+# (CDP Storage.clearDataForOrigin, origin: '*' -> "invalid argument: * is not a valid URL"),
+# which failed every JS example in its teardown. Retry with the app server's own origin.
+module ChromeWildcardStorageClear
+  private
+
+  def execute_cdp(cmd, params = {})
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    raise unless cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+
+    super('Network.clearBrowserCookies')
+    server = Capybara.current_session.server
+    super(cmd, **params, origin: "http://#{server.host}:#{server.port}") if server
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeWildcardStorageClear)
