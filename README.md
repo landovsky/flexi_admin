@@ -278,6 +278,28 @@ means no button.
 Uses the `copy-to-clipboard` controller with `data-copy-to-clipboard-text-value`. Try it in the
 dummy app at `/admin/test/form_fields` (FF-060…062).
 
+#### Lists, show pages, forms and filters: options
+
+```slim
+/ list view
+- selectable false                              / no checkbox column (default: on)
+- column :role, label: 'Role', sortable: false  / no sort icon / link
+
+/ show page header: leave out edit / delete (disable_buttons: only greys them)
+= render FlexiAdmin::Components::Resource::ViewComponent.new(context, hide_buttons: :delete)  / or true, :edit, %i[edit delete]
+
+/ form: labelled masked input, never echoes a value; autocomplete defaults to new-password
+= password_field 'user[password]', label: 'Heslo', required: true
+```
+
+- An empty list shows "Žádné záznamy" under the header (I18n `flexi_admin.list.empty`).
+- Form inputs get the id their label's `for` points to (`user[full_name]` → `user_full_name`), so
+  `fill_in 'Jméno'` works. An `id:` you pass wins.
+- Field errors are found for inputs named like the params (`user[full_name]` → `:full_name`, and
+  `comment[user_id]` → the `:user` belongs_to error).
+- Live search: the filter bar's search field submits 350 ms after the last keystroke.
+  `FlexiAdmin::Config.configure { |c| c.live_search_delay = 500 }` tunes it; `0` means blur / Enter only.
+
 ### Verification
 
 To verify the JavaScript is loading correctly:
