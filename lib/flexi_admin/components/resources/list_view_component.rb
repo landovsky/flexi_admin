@@ -18,8 +18,10 @@ module FlexiAdmin::Components::Resources
         options[:label]
       end
 
+      # Sortable when the column passes sortable: (true or an attribute to sort by); an explicit
+      # sortable: false turns it off. (key? alone made sortable: false sortable too.)
       def sortable?
-        options.key?(:sortable).present? || false
+        options.key?(:sortable) && options[:sortable] != false
       end
 
       def sort_by
