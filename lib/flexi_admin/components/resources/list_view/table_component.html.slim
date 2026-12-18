@@ -17,6 +17,7 @@ flexi-table
                                                                                 **column.options)
 
   / after the loop, so the (already loaded) relation answers empty? without another query
+  / not .row / .border-top: hosts count data rows by those classes (hriste: 'flexi-table .row.border-top')
   - if resources.empty?
-    .row.border-top.py-4.fa-list-empty
-      .col.text-center.text-muted = t('flexi_admin.list.empty', default: 'Žádné záznamy')
+    .fa-list-empty.py-4.text-center.text-muted style="border-top: var(--bs-border-width, 1px) solid var(--bs-border-color, #dee2e6);"
+      = t('flexi_admin.list.empty', default: 'Žádné záznamy')
