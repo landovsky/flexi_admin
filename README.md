@@ -349,7 +349,7 @@ FlexiAdmin::Config.configure { |c| c.dblclick_to_edit = true }   # off by defaul
 - Left alone: links, enabled buttons, the copy button, the rich-text "rozbalit" toggle. Mouse and
   pen only: touch keeps the Edit button. Off by default because it takes over the double-click
   that selects a word (drag-select and the copy button still work).
-- Hint: on hover a locked row shows a text cursor and a faint tint (`form[data-fa-dblclick-edit-ready]`),
+- Hint: on hover a locked row shows a text cursor, nothing else (`form[data-fa-dblclick-edit-ready]`),
   and the Edit buttons' tooltip says "Upravit (nebo dvojklik na formulář)"
   (I18n `flexi_admin.form.edit_dblclick_hint`).
 - How: browsers send no `dblclick` (nor `click`) from a disabled control, so the controller counts

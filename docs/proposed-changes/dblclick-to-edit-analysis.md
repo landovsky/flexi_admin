@@ -4,7 +4,7 @@ Task hriste:#436x · 2026-12-18 · status: **built** (branch `feat/dblclick-to-e
 
 **Decided (2026-12-18, Tomas: "build it" after the demo):** the recommendations below. Opt-in
 `config.dblclick_to_edit` (off by default), mouse/pen only, focus only (no pickers opened), hover hint +
-Edit-button tooltip, no keyboard shortcut, no double-click without a usable Edit button. #2qc4 merged
+Edit-button tooltip (hover hint = text cursor only: the row tint was dropped after Tomas's test drive), no keyboard shortcut, no double-click without a usable Edit button. #2qc4 merged
 first (PR #57, Edit button also at the bottom); its button keeps `click->form#enable` + the edit path,
 so the lookup finds either button. Tomas's scope: a double-click opens the *whole* form, the user then
 works as usual; the focused field is a convenience.
