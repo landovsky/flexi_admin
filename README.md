@@ -297,8 +297,8 @@ dummy app at `/admin/test/form_fields` (FF-060…062).
   `fill_in 'Jméno'` works. An `id:` you pass wins.
 - Field errors are found for inputs named like the params (`user[full_name]` → `:full_name`, and
   `comment[user_id]` → the `:user` belongs_to error).
-- Live search: the filter bar's search field submits 350 ms after the last keystroke.
-  `FlexiAdmin::Config.configure { |c| c.live_search_delay = 500 }` tunes it; `0` means blur / Enter only.
+- Live search (opt-in): `FlexiAdmin::Config.configure { |c| c.live_search_delay = 350 }` makes the filter
+  bar's search field submit 350 ms after the last keystroke. Default `0`: on blur / Enter only.
 
 ### Verification
 
