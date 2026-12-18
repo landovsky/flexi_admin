@@ -1,0 +1,32 @@
+<%= form(url: resource_path(resource), method: :patch) do %>
+  <%= header 'Základní údaje' %>
+  <%= text_field 'project[name]', label: 'Název (text)', value: -> { project.name }, required: true %>
+  <%= text_field 'project[code]', label: 'Kód (text, vypnutý i při úpravě)', value: -> { project.code }, disabled: true %>
+  <%= custom_field FlexiAdmin::Components::Resource::AutocompleteComponent.new(
+        project.owner, scope: ::User, action: :select, fields: [:full_name], name: 'project[owner_id]',
+        target_controller: 'users', disabled:), label: 'Vlastník (autocomplete, odkaz)' %>
+  <%= field 'project[website]', label: 'Web (vlastní pole s odkazem)' do %>
+    <% if disabled %>
+      <%= project.website.present? ? link_to(project.website, project.website, target: '_blank', rel: 'noopener') : '–' %>
+    <% else %>
+      <%= text_field_tag 'project[website]', value: project.website %>
+    <% end %>
+  <% end %>
+
+  <%= header 'Čísla a data' %>
+  <%= number_field 'project[budget]', label: 'Rozpočet (number)', value: -> { project.budget } %>
+  <%= number_field 'project[team_size]', label: 'Velikost týmu (number)', step: 1, value: -> { project.team_size } %>
+  <%= date_field 'project[starts_on]', label: 'Začátek (date)', value: -> { project.starts_on } %>
+  <%= text_field 'project[deadline_at]', label: 'Termín (datetime jako text)', value: -> { project.deadline_at&.strftime('%Y-%m-%d %H:%M') } %>
+
+  <%= header 'Výběry' %>
+  <%= select_field 'project[priority]', label: 'Priorita (select)', options: ::Project::PRIORITIES, value: -> { project.priority } %>
+  <%= button_select_field 'project[status]', label: 'Stav (button select)', options: status_options, value: -> { project.status } %>
+  <%= checkbox_field 'project[active]', label: 'Aktivní (checkbox)', checked: -> { project.active } %>
+
+  <%= header 'Texty' %>
+  <%= text_area_field 'project[summary]', label: 'Shrnutí (textarea)', value: -> { project.summary } %>
+  <%= html_field 'project[description]', label: 'Popis (rich text / trix)', value: project.description %>
+
+  <%= submit unless disabled %>
+<% end %>

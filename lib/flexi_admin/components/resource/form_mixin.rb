@@ -35,7 +35,8 @@ module FlexiAdmin::Components::Resource
       @label_col = label_col
       @field_col = field_col
 
-      render FlexiAdmin::Components::Resource::FormElementComponent.new(resource, url:, css_class:, method:, **html_options) do |component|
+      render FlexiAdmin::Components::Resource::FormElementComponent.new(resource, url:, css_class:, method:,
+                                                                        dblclick_edit_path:, **html_options) do |component|
         component.with_fields do
           capture(&block)
         end
@@ -152,7 +153,8 @@ module FlexiAdmin::Components::Resource
 
     # Trix field
     def html_field(attr_name, label: nil, value: nil, **html_options)
-      custom_field(FlexiAdmin::Components::Shared::TrixComponent.new(attr_name:, value:, disabled:), label:, **html_options)
+      custom_field(FlexiAdmin::Components::Shared::TrixComponent.new(attr_name:, value:, disabled:), label:,
+                   field_key: attr_name, **html_options)
     end
 
     def header(label, description: nil)
@@ -166,11 +168,12 @@ module FlexiAdmin::Components::Resource
     end
 
     # copy: a value to copy — draws the copy button next to the component (see render_form_row).
-    def custom_field(view_component_instance, label: nil, copy: nil, **html_options, &block)
+    # field_key: names the row for double-click to edit (data-fa-field); defaults to the label.
+    def custom_field(view_component_instance, label: nil, copy: nil, field_key: nil, **html_options, &block)
       label ||= view_component_instance.class.name.demodulize.humanize unless label == false
       value = block_given? ? capture(&block) : view_component_instance
 
-      render_custom_field(view_component_instance, label, html_options, value, copy:)
+      render_custom_field(view_component_instance, label, html_options, value, copy:, field_key: field_key || label.presence)
     end
 
     # submit_state: lock on submit, spinner while saving, then ✓ / ✕ until the form is touched
@@ -290,6 +293,24 @@ module FlexiAdmin::Components::Resource
     end
 
     private
+
+    # The edit path the double-click controller looks the page's Edit button up by
+    # (dblclick_edit_controller.js); nil = no double-click to edit on this form. Only a locked form
+    # of a saved record gets one: an editable form needs none, and an unsaved one has no edit path.
+    def dblclick_edit_path
+      return unless disabled && dblclick_edit? && resource.present? && resource_persisted?
+
+      edit_resource_path(resource)
+    # NameError (incl. NoMethodError): a host component that mixes FormMixin into a plain
+    # ViewComponent has no main_app / route helpers; it simply gets no double-click.
+    rescue NameError, ActionController::UrlGenerationError
+      nil
+    end
+
+    def dblclick_edit?
+      enabled = instance_variable_defined?(:@dblclick_edit) ? @dblclick_edit : nil
+      enabled.nil? ? FlexiAdmin::Config.configuration.dblclick_to_edit : enabled
+    end
 
     # Cancel on a saved record swaps the form back to its read-only version (form#disable fetches the
     # edit path as a turbo-stream). An unsaved record (new form, or the new form re-rendered after a
@@ -462,7 +483,7 @@ module FlexiAdmin::Components::Resource
       label_col = @label_col || 'col-md-3'
       field_col = @field_col || 'col-md-9'
 
-      content_tag(:div, html_options.merge(class: row_classes.join(' '))) do
+      content_tag(:div, with_field_key(html_options, attr_name).merge(class: row_classes.join(' '))) do
         lbl = label
         lbl += ' *' if required && !disabled
 
@@ -479,7 +500,7 @@ module FlexiAdmin::Components::Resource
       end
     end
 
-    def render_custom_field(view_component_instance, label, html_options, _value, copy: nil)
+    def render_custom_field(view_component_instance, label, html_options, _value, copy: nil, field_key: nil)
       @current_column_row_count += 1 if @inside_column
       rendered = render(view_component_instance)
       rendered = with_copy_button(rendered, copy) if copy.present?
@@ -488,7 +509,7 @@ module FlexiAdmin::Components::Resource
       label_col = @label_col || 'col-md-3'
       field_col = @field_col || 'col-md-9'
 
-      content_tag(:div, html_options.merge(class: row_classes.join(' '))) do
+      content_tag(:div, with_field_key(html_options, field_key).merge(class: row_classes.join(' '))) do
         if @inside_column
           unless label == false
             concat content_tag(:div, class: 'col-12') { label_tag('autocomplete', label) }
@@ -520,6 +541,15 @@ module FlexiAdmin::Components::Resource
                     end
                   ])
       end
+    end
+
+    # data-fa-field on a row: after a double-click opens the form, the new form is new DOM, and a row
+    # whose locked version holds no named input (rich text, an autocomplete link, a button select)
+    # is found again by this key (dblclick_edit_controller.js).
+    def with_field_key(html_options, key)
+      return html_options if key.blank? || key == false
+
+      html_options.merge(data: (html_options[:data] || {}).merge(fa_field: key.to_s))
     end
 
     # The id label_tag(attr_name) points its `for` at (Rails' sanitize_to_id), so clicking the label

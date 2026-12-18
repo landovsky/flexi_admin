@@ -8,9 +8,11 @@ module FlexiAdmin::Components::Resource
 
     attr_reader :resource
 
-    def initialize(resource, disabled: true)
+    # dblclick_edit: true / false overrides config.dblclick_to_edit for this form (nil = the config).
+    def initialize(resource, disabled: true, dblclick_edit: nil)
       @resource = resource
       @disabled = disabled
+      @dblclick_edit = dblclick_edit
     end
 
     def disabled

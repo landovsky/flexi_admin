@@ -29,6 +29,14 @@ module FlexiAdmin::Components::Resource
       Array(hide_buttons).map(&:to_sym).exclude?(name)
     end
 
+    # Tells that a double-click on the form opens it too (config.dblclick_to_edit). A greyed-out
+    # button has its own tooltip (disabled_message), and double-click does nothing then.
+    def edit_button_title
+      return if disable_buttons || !FlexiAdmin::Config.configuration.dblclick_to_edit
+
+      I18n.t('flexi_admin.form.edit_dblclick_hint', default: 'Upravit (nebo dvojklik na formulář)')
+    end
+
     def divider
       content_tag :div, "", class: "dropdown-divider"
     end
