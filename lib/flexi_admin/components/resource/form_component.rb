@@ -29,5 +29,15 @@ module FlexiAdmin::Components::Resource
       # Let it pass, we need to fix missing scope or resource
       false
     end
+
+    private
+
+    # The bottom Edit button only for a user who may update the record; without the right, the
+    # unlocked form would come back locked anyway (see #disabled).
+    def edit_button_permitted?
+      return true unless defined?(CanCan)
+
+      helpers.current_ability&.can?(:update, resource) || false
+    end
   end
 end
