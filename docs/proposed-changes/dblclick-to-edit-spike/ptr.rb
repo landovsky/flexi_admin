@@ -1,5 +1,6 @@
 require 'selenium-webdriver'
-d = Selenium::WebDriver.for(:chrome, options: Selenium::WebDriver::Chrome::Options.new(args: ['--headless=new']))
+BROWSER = (ARGV[0] || "chrome").to_sym
+d = BROWSER == :chrome ? Selenium::WebDriver.for(:chrome, options: Selenium::WebDriver::Chrome::Options.new(args: ["--headless=new"])) : Selenium::WebDriver.for(BROWSER)
 d.navigate.to "file://#{File.expand_path('page.html', __dir__)}"
 d.execute_script(<<~JS)
   window.ev=[];
