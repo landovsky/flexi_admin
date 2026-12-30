@@ -379,17 +379,15 @@ module FlexiAdmin::Controllers::ResourcesController
     controller_path = self.class.name.deconstantize
     config_namespace = FlexiAdmin::Config.configuration.namespace&.camelize
 
-    if config_namespace.present? && controller_path.start_with?(config_namespace)
-      if controller_path == config_namespace
-        controller_name.classify.constantize
-      else
-        module_path = controller_path.sub(/^#{Regexp.escape(config_namespace)}::/, '')
-        class_name = "#{module_path}::#{controller_name.classify}"
-        Object.const_get(class_name)
-      end
-    else
-      controller_name.classify.constantize
+    model_name = controller_name.classify
+    if config_namespace.present? && controller_path.start_with?("#{config_namespace}::")
+      # A controller namespace may group routes without namespacing the model.
+      module_path = controller_path.delete_prefix("#{config_namespace}::")
+      nested_model = "#{module_path}::#{model_name}".safe_constantize
+      return nested_model if nested_model
     end
+
+    model_name.constantize
   end
 
   def fa_sorted?
